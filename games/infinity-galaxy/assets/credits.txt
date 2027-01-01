@@ -1,15 +1,16 @@
 Infinity Galaxy asset credits and licenses
 
-Spacecraft: Sci-Fi Dropship v1 by tevy.dev.
-Source: https://tevy.dev/models/scifi-dropship
-Pinned files: https://tevy.dev/models/scifi-dropship/v1/lod0.glb
-and https://tevy.dev/models/scifi-dropship/v1/lod2.glb
+Spacecraft: Sci-Fi Interceptor v1 by tevy.dev.
+Source: https://tevy.dev/models/scifi-fighter
+Pinned files: https://tevy.dev/models/scifi-fighter/v1/lod0.glb
+and https://tevy.dev/models/scifi-fighter/v1/lod2.glb
 License: CC0 1.0 Universal, https://creativecommons.org/publicdomain/zero/1.0/
 Source GLBs are unchanged. Runtime adaptation: normalized scale/orientation,
-restrained emissive output and canopy materials, original added mining mounts
+restrained emissive output and stable isotropic canopy materials, shared LOD frame,
+retracted landing gear, original added mining mounts
 and engine effects. This is licensed third-party artwork, not an original model
-created by this coding agent. High LOD: 30,914 triangles and 2K KTX2 material maps.
-Low LOD: 4,916 triangles and 512px KTX2 maps.
+created by this coding agent. High LOD: 21,730 triangles and 2K KTX2 material maps.
+Low LOD: 2,832 triangles and 512px KTX2 maps.
 
 Scanned lunar rocks: moon_rock_01, moon_rock_04 and moon_rock_06, Poly Haven.
 Photography: Greg Zaal and Rico Cilliers.

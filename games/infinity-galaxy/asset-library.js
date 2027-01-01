@@ -2,6 +2,7 @@ import * as T from "./vendor/three.module.min.js";
 import { GLTFLoader } from "./vendor/addons/loaders/GLTFLoader.js";
 import { KTX2Loader } from "./vendor/addons/loaders/KTX2Loader.js";
 import { MeshoptDecoder } from "./vendor/addons/libs/meshopt_decoder.module.js";
+import { prepareShips } from "./ship-presentation.js";
 import { createHaven } from "./planet.js";
 
 export async function loadLibrary(renderer, progress = () => {}) {
@@ -24,58 +25,17 @@ export async function loadLibrary(renderer, progress = () => {}) {
       : "./assets/sky-milky-way.jpg",
   );
   const [high, low, ...rocks] = await Promise.all([
-    loader.loadAsync("./assets/scout-high.glb"),
-    loader.loadAsync("./assets/scout-low.glb"),
+    loader.loadAsync("./assets/interceptor-high.glb"),
+    loader.loadAsync("./assets/interceptor-low.glb"),
     ...["moon_rock_01", "moon_rock_04", "moon_rock_06"].map((id) =>
       loader.loadAsync(`./assets/${id}/${id}_${tier}.gltf`),
     ),
   ]);
-  const prepareShip = (scene) => {
-    const bounds = new T.Box3().setFromObject(scene),
-      size = bounds.getSize(new T.Vector3()),
-      center = bounds.getCenter(new T.Vector3());
-    const outer = new T.Group();
-    scene.position.sub(center);
-    outer.add(scene);
-    outer.scale.setScalar(12 / Math.max(size.x, size.z));
-    // Source faces +Z. Flight and weapon simulation use -Z.
-    outer.rotation.y = Math.PI;
-    scene.traverse((o) => {
-      if (o.isMesh) {
-        o.castShadow = o.receiveShadow = true;
-        const materials = Array.isArray(o.material) ? o.material : [o.material];
-        for (const m of materials) {
-          if (m.emissiveIntensity)
-            m.emissiveIntensity = Math.min(m.emissiveIntensity, 1.5);
-          if (m.transmission) {
-            m.transmission = 0;
-            m.metalness = 0.28;
-            m.roughness = 0.12;
-          }
-          for (const key of [
-            "map",
-            "normalMap",
-            "roughnessMap",
-            "metalnessMap",
-            "aoMap",
-          ])
-            if (m[key])
-              m[key].anisotropy = Math.min(
-                8,
-                renderer.capabilities.getMaxAnisotropy(),
-              );
-        }
-      }
-    });
-    outer.updateMatrixWorld(true);
-    outer.userData.thrusters = ["engine_RL", "engine_RR"].map((name) => {
-      const box = new T.Box3().setFromObject(scene.getObjectByName(name));
-      const point = box.getCenter(new T.Vector3());
-      point.z = box.max.z;
-      return point;
-    });
-    return outer;
-  };
+  const ships = prepareShips(
+    high.scene,
+    low.scene,
+    renderer.capabilities.getMaxAnisotropy(),
+  );
   const families = await Promise.all(
     rocks.map(async (g, index) => {
       const meshes = [];
@@ -140,8 +100,7 @@ export async function loadLibrary(renderer, progress = () => {}) {
   ktx.dispose();
   progress("Flight systems ready");
   return {
-    shipHigh: prepareShip(high.scene),
-    shipLow: prepareShip(low.scene),
+    ...ships,
     rocks: families,
     planet: await planetPromise,
     sky: await skyPromise,

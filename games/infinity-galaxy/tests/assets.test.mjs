@@ -4,8 +4,8 @@ import { readFile } from "node:fs/promises";
 import { graphicsPreset, customGraphics } from "../graphics.js";
 const read = (path) => readFile(new URL("../" + path, import.meta.url));
 test("licensed spacecraft has real GLB geometry, compressed 2K PBR maps and a lighter LOD", async () => {
-  const high = await read("assets/scout-high.glb"),
-    low = await read("assets/scout-low.glb");
+  const high = await read("assets/interceptor-high.glb"),
+    low = await read("assets/interceptor-low.glb");
   assert.equal(high.toString("ascii", 0, 4), "glTF");
   assert.ok(low.length < high.length / 3);
   const j = JSON.parse(high.subarray(20, 20 + high.readUInt32LE(12)));

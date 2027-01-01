@@ -8,8 +8,9 @@ export class RemoteFleet {
     this.partMatrix = new T.Matrix4();
     this.unit = new T.Vector3(1, 1, 1);
     const template = model.clone(true);
+    template.visible = true;
     template.updateMatrixWorld(true);
-    template.traverse((o) => {
+    template.traverseVisible((o) => {
       if (o.isMesh) {
         const mesh = new T.InstancedMesh(o.geometry, o.material, 16);
         mesh.frustumCulled = false;
