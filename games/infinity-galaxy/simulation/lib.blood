@@ -1,0 +1,102 @@
+namespace simulation
+
+// ABI v1: xyz, velocity xyz, fuel, hull, shield, coins,
+// engine level, tank level, laser level, mined count (14 f64).
+// Rock stride: xyz, radius, health, reward, respawn timer, max health.
+@export("ig_step")
+pub fn step(mut s: [f64], mut rocks: [f64], input: [f64], dt: f64) {
+    if s.len() != 14 || input.len() != 5 || rocks.len() % 8 != 0 { return }
+    let h = std.num.clamp(dt, 0.0, 0.05)
+    let boost = std.num.clamp(input[4], 0.0, 1.0)
+    let throttle = if s[6] > 0.0 { std.num.clamp(input[3], -0.5, 1.0) } else { 0.0 }
+    let speed = (48.0 + s[10] * 9.0) * (1.0 + boost * 1.8)
+    for axis in 0..3 {
+        let target = std.num.clamp(input[axis], -1.0, 1.0) * throttle * speed
+        s[axis + 3] += (target - s[axis + 3]) * h * 1.8
+        s[axis] += s[axis + 3] * h
+    }
+    s[6] = std.num.max(0.0, s[6] - h * (if throttle != 0.0 { 0.12 + boost * 0.65 } else { 0.0 }))
+    s[8] = std.num.min(100.0, s[8] + h * 3.0)
+    for i in 0..(rocks.len() / 8) {
+        let b = i * 8
+        if rocks[b + 4] <= 0.0 {
+            rocks[b + 6] -= h
+            if rocks[b + 6] <= 0.0 { rocks[b + 4] = rocks[b + 7] }
+        } else {
+            let dx = s[0] - rocks[b]
+            let dy = s[1] - rocks[b + 1]
+            let dz = s[2] - rocks[b + 2]
+            let r = rocks[b + 3] + 2.0
+            if dx * dx + dy * dy + dz * dz < r * r {
+                for axis in 0..3 {
+                    s[axis] -= s[axis + 3] * h * 2.0
+                    s[axis + 3] *= -0.3
+                }
+                let damage = h * 45.0
+                let absorbed = std.num.min(s[8], damage)
+                s[8] -= absorbed
+                s[7] = std.num.max(0.0, s[7] - damage + absorbed)
+            }
+        }
+    }
+}
+
+@export("ig_mine")
+pub fn mine(mut s: [f64], mut rocks: [f64], dx: f64, dy: f64, dz: f64) -> i32 {
+    if s.len() != 14 || rocks.len() % 8 != 0 { return -1 }
+    let chosen: i32 = -1
+    let nearest = 260.0
+    for i in 0..(rocks.len() / 8) {
+        let b = i * 8
+        if rocks[b + 4] > 0.0 {
+            let x = rocks[b] - s[0]
+            let y = rocks[b + 1] - s[1]
+            let z = rocks[b + 2] - s[2]
+            let t = x * dx + y * dy + z * dz
+            let miss = x * x + y * y + z * z - t * t
+            let r = rocks[b + 3] + 1.0
+            if t > 0.0 && t < nearest && miss < r * r {
+                chosen = i.to_i32()
+                nearest = t
+            }
+        }
+    }
+    if chosen >= 0 {
+        let b = chosen.to_u64() * 8
+        rocks[b + 4] -= 18.0 + s[12] * 8.0
+        if rocks[b + 4] <= 0.0 {
+            rocks[b + 6] = 35.0
+            s[9] += rocks[b + 5]
+            s[13] += 1.0
+        }
+    }
+    chosen
+}
+
+@export("ig_buy")
+pub fn buy(mut s: [f64], slot: u32, cost: f64, max_level: f64) -> u32 {
+    if s.len() != 14 || slot < 10 || slot > 12 || cost <= 0.0 { return 0 }
+    let i = slot.to_u64()
+    if s[9] < cost || s[i] >= max_level { return 0 }
+    s[9] -= cost
+    s[i] += 1.0
+    1
+}
+
+test "purchase cannot overspend" {
+    let s: Vec<f64> = Vec.filled(14, 0.0)
+    assert buy(mut s, 10, 80.0, 8.0) == 0
+    s[9] = 100.0
+    assert buy(mut s, 10, 80.0, 8.0) == 1
+    assert s[9] == 20.0 && s[10] == 1.0
+}
+
+test "destroyed rock cannot reward twice" {
+    let s: Vec<f64> = Vec.filled(14, 0.0)
+    let rocks: Vec<f64> = [0.0, 0.0, -20.0, 4.0, 10.0, 25.0, 0.0, 10.0]
+    assert mine(mut s, mut rocks, 0.0, 0.0, -1.0) == 0
+    assert mine(mut s, mut rocks, 0.0, 0.0, -1.0) == -1
+    assert s[9] == 25.0
+}
+
+pub fn main() {}

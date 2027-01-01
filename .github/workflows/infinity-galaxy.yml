@@ -1,0 +1,32 @@
+name: Infinity Galaxy WASM
+on:
+  pull_request:
+    paths: ['games/infinity-galaxy/**', '.github/workflows/infinity-galaxy.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  simulation:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
+        with:
+          node-version: 24
+      - name: Install LLVM
+        run: sudo apt-get update && sudo apt-get install -y clang lld
+      - name: Install verified Blood 0.0.29
+        shell: bash
+        run: |
+          mkdir -p "$RUNNER_TEMP/blood"
+          cd "$RUNNER_TEMP/blood"
+          curl -fL https://github.com/anomalyco/blood/releases/download/v0.0.29/blood-0.0.29-linux-x86_64.tar.gz -o blood.tar.gz
+          curl -fL https://github.com/anomalyco/blood/releases/download/v0.0.29/SHA256SUMS.txt -o SHA256SUMS.txt
+          grep '  blood-0.0.29-linux-x86_64.tar.gz$' SHA256SUMS.txt | sed 's/blood-0.0.29-linux-x86_64.tar.gz/blood.tar.gz/' | sha256sum -c -
+          tar -xzf blood.tar.gz
+          echo "$RUNNER_TEMP/blood" >> "$GITHUB_PATH"
+      - name: Compile and test real WASM
+        run: |
+          node games/infinity-galaxy/build.mjs
+          node --test games/infinity-galaxy/tests/*.test.mjs

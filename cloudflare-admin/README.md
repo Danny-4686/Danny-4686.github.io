@@ -2,6 +2,10 @@
 
 Private Cloudflare Worker dashboard for publishing Journal posts to `Danny-4686/Danny-4686.github.io`.
 
+## Dependency maintenance
+
+Wrangler is pinned to 4.177.0. The ws override pins 8.23.4 because the bundled Miniflare dependency otherwise selects a release affected by the December 2026 WebSocket DoS advisories, including [GHSA-8862-65x6-997w](https://github.com/advisories/GHSA-8862-65x6-997w). Keep the override until an upstream dependency selects a patched version. Verify with `npm ci`, `npm audit --audit-level=low`, `npm test`, and `npm exec wrangler -- deploy --dry-run`. The clean install and audit currently report zero vulnerabilities. This changes development/deployment tooling; authentication and API schemas are unchanged.
+
 ## Security model
 
 - The dashboard is served from `admin.danny4686.com`, not from the public GitHub Pages site.
