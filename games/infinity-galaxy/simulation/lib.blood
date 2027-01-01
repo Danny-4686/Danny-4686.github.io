@@ -19,10 +19,7 @@ pub fn step(mut s: [f64], mut rocks: [f64], input: [f64], dt: f64) {
     s[8] = std.num.min(100.0, s[8] + h * 3.0)
     for i in 0..(rocks.len() / 8) {
         let b = i * 8
-        if rocks[b + 4] <= 0.0 {
-            rocks[b + 6] -= h
-            if rocks[b + 6] <= 0.0 { rocks[b + 4] = rocks[b + 7] }
-        } else {
+        if rocks[b + 4] > 0.0 {
             let dx = s[0] - rocks[b]
             let dy = s[1] - rocks[b + 1]
             let dz = s[2] - rocks[b + 2]
@@ -37,6 +34,20 @@ pub fn step(mut s: [f64], mut rocks: [f64], input: [f64], dt: f64) {
                 s[8] -= absorbed
                 s[7] = std.num.max(0.0, s[7] - damage + absorbed)
             }
+        }
+    }
+}
+
+// Shared sector lifecycle advances once per tick, independently of player count.
+@export("ig_tick_rocks")
+pub fn tick_rocks(mut rocks: [f64], dt: f64) {
+    if rocks.len() % 8 != 0 { return }
+    let h = std.num.clamp(dt, 0.0, 0.05)
+    for i in 0..(rocks.len() / 8) {
+        let b = i * 8
+        if rocks[b + 4] <= 0.0 {
+            rocks[b + 6] -= h
+            if rocks[b + 6] <= 0.0 { rocks[b + 4] = rocks[b + 7] }
         }
     }
 }

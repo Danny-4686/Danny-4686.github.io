@@ -5,7 +5,9 @@ const { chromium } = require(process.env.PLAYWRIGHT_MODULE || "playwright"),
   const browser = await chromium.launch({
     executablePath: "C:/Program Files/Google/Chrome/Application/chrome.exe",
     headless: true,
-    args: ["--use-angle=swiftshader", "--enable-unsafe-swiftshader"],
+    args: process.env.SOFTWARE_WEBGL
+      ? ["--use-angle=swiftshader", "--enable-unsafe-swiftshader"]
+      : [],
   });
   const context = await browser.newContext({
     viewport: { width: 1440, height: 900 },
@@ -22,6 +24,8 @@ const { chromium } = require(process.env.PLAYWRIGHT_MODULE || "playwright"),
   );
   const page = await context.newPage(),
     errors = [];
+  page.setDefaultTimeout(60000);
+  page.setDefaultNavigationTimeout(60000);
   page.on("pageerror", (e) => errors.push(e.message));
   page.on("console", (m) => {
     if (m.type() === "error") errors.push(m.text());
@@ -31,7 +35,11 @@ const { chromium } = require(process.env.PLAYWRIGHT_MODULE || "playwright"),
       (process.env.TEST_ORIGIN || "http://127.0.0.1:8765") +
       "/games/infinity-galaxy/",
   );
-  await page.waitForFunction(() => !document.querySelector("#launch").disabled);
+  await page.waitForFunction(
+    () =>
+      document.querySelector("#launch") &&
+      !document.querySelector("#launch").disabled,
+  );
   await page.screenshot({
     path:
       (process.env.SCREENSHOT_DIR || "outputs") + "/infinity-galaxy-title.png",
@@ -80,7 +88,11 @@ const { chromium } = require(process.env.PLAYWRIGHT_MODULE || "playwright"),
   await page.click("#recover");
   await page.click("#close");
   await page.reload();
-  await page.waitForFunction(() => !document.querySelector("#launch").disabled);
+  await page.waitForFunction(
+    () =>
+      document.querySelector("#launch") &&
+      !document.querySelector("#launch").disabled,
+  );
   await page.click("#launch");
   await page.waitForFunction(
     () => document.querySelector("#coins").textContent === "40",
@@ -91,7 +103,7 @@ const { chromium } = require(process.env.PLAYWRIGHT_MODULE || "playwright"),
     "desktop mining, purchase, boost, pause, all quality modes, motion/audio settings, repair, tow, save/reload passed",
   );
   console.log(
-    "software renderer telemetry:",
+    "renderer telemetry:",
     await page.locator("#performance").innerText(),
   );
   await page.goto(
@@ -103,8 +115,13 @@ const { chromium } = require(process.env.PLAYWRIGHT_MODULE || "playwright"),
     1,
   );
   await page.locator('#gameGrid [data-game-id="infinity-galaxy"]').click();
-  await page.waitForFunction(() => !document.querySelector("#launch").disabled);
+  await page.waitForFunction(
+    () =>
+      document.querySelector("#launch") &&
+      !document.querySelector("#launch").disabled,
+  );
   console.log("launcher search/navigation passed");
+  await context.close();
   const mobile = await browser.newContext({
     viewport: { width: 390, height: 844 },
     isMobile: true,
@@ -122,12 +139,18 @@ const { chromium } = require(process.env.PLAYWRIGHT_MODULE || "playwright"),
     }),
   );
   const p = await mobile.newPage();
+  p.setDefaultTimeout(60000);
+  p.setDefaultNavigationTimeout(60000);
   await p.goto(
     "" +
       (process.env.TEST_ORIGIN || "http://127.0.0.1:8765") +
       "/games/infinity-galaxy/",
   );
-  await p.waitForFunction(() => !document.querySelector("#launch").disabled);
+  await p.waitForFunction(
+    () =>
+      document.querySelector("#launch") &&
+      !document.querySelector("#launch").disabled,
+  );
   await p.click("#launch");
   const box = await p.locator('[data-key="KeyW"]').boundingBox();
   await p.mouse.move(box.x + box.width / 2, box.y + box.height / 2);

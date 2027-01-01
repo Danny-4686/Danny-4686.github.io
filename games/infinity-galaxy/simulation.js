@@ -28,6 +28,7 @@ export class Simulation {
     return new Float64Array(this.e.memory.buffer, this.rp, 700 * 8);
   }
   step(direction, throttle, boost, dt) {
+    this.e.ig_tick_rocks(this.rp, 5600, dt);
     new Float64Array(this.e.memory.buffer, this.ip, 5).set([
       direction.x,
       direction.y,

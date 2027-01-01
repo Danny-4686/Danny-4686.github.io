@@ -1,0 +1,45 @@
+Infinity Galaxy asset credits and licenses
+
+Spacecraft: Sci-Fi Dropship v1 by tevy.dev.
+Source: https://tevy.dev/models/scifi-dropship
+Pinned files: https://tevy.dev/models/scifi-dropship/v1/lod0.glb
+and https://tevy.dev/models/scifi-dropship/v1/lod2.glb
+License: CC0 1.0 Universal, https://creativecommons.org/publicdomain/zero/1.0/
+Source GLBs are unchanged. Runtime adaptation: normalized scale/orientation,
+restrained emissive output and canopy materials, original added mining mounts
+and engine effects. This is licensed third-party artwork, not an original model
+created by this coding agent. High LOD: 30,914 triangles and 2K KTX2 material maps.
+Low LOD: 4,916 triangles and 512px KTX2 maps.
+
+Scanned lunar rocks: moon_rock_01, moon_rock_04 and moon_rock_06, Poly Haven.
+Photography: Greg Zaal and Rico Cilliers.
+Processing: Jenelle van Heerden; moon_rock_01 also Dario Barresi.
+Sources: https://polyhaven.com/a/moon_rock_01
+https://polyhaven.com/a/moon_rock_04
+https://polyhaven.com/a/moon_rock_06
+License: CC0 1.0 Universal. https://polyhaven.com/license
+Source 1K and 2K glTF assets and JPEG PBR maps are unchanged. Runtime transforms
+normalize collision/visual radius. lod-low.json files for 04 and 06, plus lod-far.json for all three, are derived
+using Three.js SimplifyModifier; 01 retains the source's authored LODs.
+
+Planetary and star maps: Solar System Scope / INOVE, based on NASA imagery.
+Source: https://www.solarsystemscope.com/textures/
+License: Creative Commons Attribution 4.0 International (CC BY 4.0).
+https://creativecommons.org/licenses/by/4.0/
+Earth day, Earth night, Earth clouds and Stars + Milky Way (2K and 8K).
+Maps are unchanged; used as the fictional Haven planet/background, color managed
+and combined with animated cloud, day/night, atmosphere and ring shaders.
+
+Renderer and glTF/KTX2 utility code: Three.js 0.180.0, MIT.
+See vendor/THREE-LICENSE.txt and retained source notices.
+Meshoptimizer decoder: meshoptimizer 0.22, Arseny Kapoulkine, MIT; source header
+retained in vendor/addons/libs/meshopt_decoder.module.js.
+Basis Universal transcoder: Binomial LLC, Apache License 2.0.
+See vendor/addons/LICENSES/basis-universal.txt.
+ktx-parse and zstddec are distributed with the pinned Three.js add-ons. Their
+upstream license notices are retained separately in vendor/addons/LICENSES.
+
+All models and images are served locally from this website. No paid generation
+service, external game model CDN, protected music or extracted video assets are
+included. Programmatic effects and audio in this project are original non-musical
+work. Asset hashes are recorded in asset-manifest.json.

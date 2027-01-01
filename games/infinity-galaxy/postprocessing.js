@@ -36,6 +36,12 @@ export class PostProcessing {
   }
   resize(width, height) {
     if (!this.supported) return;
+    if (
+      this.enabled &&
+      this.main?.width === width &&
+      this.main?.height === height
+    )
+      return;
     this.main?.dispose();
     this.a?.dispose();
     this.b?.dispose();
@@ -49,6 +55,7 @@ export class PostProcessing {
         depthBuffer: true,
       });
     this.main = target(width, height);
+    this.main.samples = this.renderer.getContextAttributes().antialias ? 4 : 0;
     this.a = target(Math.max(1, width >> 2), Math.max(1, height >> 2));
     this.b = this.a.clone();
   }

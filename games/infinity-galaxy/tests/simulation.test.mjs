@@ -23,7 +23,10 @@ async function fixture() {
     s,
     r,
     input,
-    step: () => e.ig_step(sp, 14, rp, 8, ip, 5, 1 / 60),
+    step: () => {
+      e.ig_tick_rocks(rp, 8, 1 / 60);
+      return e.ig_step(sp, 14, rp, 8, ip, 5, 1 / 60);
+    },
     mine: () => e.ig_mine(sp, 14, rp, 8, 0, 0, -1),
     buy: (cost = 80) => e.ig_buy(sp, 14, 10, cost, 8),
   };

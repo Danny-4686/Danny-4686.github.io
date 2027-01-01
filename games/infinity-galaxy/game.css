@@ -24,6 +24,16 @@ body {
   height: 100%;
   touch-action: none;
 }
+.settings details {
+  width: 100%;
+}
+.settings details label {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  justify-content: space-between;
+  padding: 5px 0;
+}
 button,
 a,
 select,
@@ -528,5 +538,68 @@ summary {
   #performance {
     font-size: 8px;
     top: 200px;
+  }
+}
+/* Compact instrumentation override for the visual benchmark. */
+.objective h1 {
+  font-size: 12px;
+  letter-spacing: 1.8px;
+  color: #b3bec5;
+  font-weight: 500;
+}
+.objective .eyebrow {
+  display: none;
+}
+.objective .sector {
+  margin-top: 8px;
+}
+.topbar {
+  background: none;
+}
+.mark {
+  font-size: 24px;
+  color: #b7c1c7;
+}
+.identity {
+  letter-spacing: 1.4px;
+}
+.wallet strong {
+  font-size: 24px;
+}
+.reticle i {
+  border-color: #c4c9cb66;
+  outline: none;
+  width: 20px;
+  height: 20px;
+}
+.reticle span {
+  display: none;
+}
+.target {
+  font-size: 8px;
+  color: #9da9ad;
+}
+#toast {
+  top: auto;
+  bottom: 185px;
+  font-size: 11px;
+  color: #b9c6c8;
+}
+.sector {
+  color: #abbab9;
+}
+.flightbar button {
+  border-color: #506069;
+  background: #0d161dcc;
+}
+@media (max-width: 650px) {
+  .objective h1 {
+    font-size: 9px;
+  }
+  .speed small {
+    display: none;
+  }
+  #toast {
+    bottom: 230px;
   }
 }
