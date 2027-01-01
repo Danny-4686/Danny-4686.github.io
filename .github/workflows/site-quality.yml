@@ -46,4 +46,7 @@ jobs:
         run: npm test
       - name: Build Worker bundle
         working-directory: cloudflare-admin
-        run: npm exec wrangler -- deploy --dry-run
+        run: npm exec wrangler -- deploy --dry-run --outdir .wrangler/infinity-test-build
+      - name: Test real co-op WebSockets and cloud persistence
+        working-directory: cloudflare-admin
+        run: node scripts/infinity-integration.mjs

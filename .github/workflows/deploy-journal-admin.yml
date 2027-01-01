@@ -5,6 +5,9 @@ on:
     branches: [main]
     paths:
       - "cloudflare-admin/**"
+      - "games/infinity-galaxy/simulation.wasm"
+      - "games/infinity-galaxy/config.js"
+      - "games/infinity-galaxy/persistence.js"
       - ".github/workflows/deploy-journal-admin.yml"
   workflow_dispatch:
 
@@ -30,6 +33,9 @@ jobs:
           package-manager-cache: false
       - run: npm ci
       - run: npm test
+      - run: npm audit --audit-level=high
+      - run: npm exec wrangler -- deploy --dry-run --outdir .wrangler/infinity-test-build
+      - run: node scripts/infinity-integration.mjs
       - id: cloudflare_deploy
         uses: cloudflare/wrangler-action@ebbaa1584979971c8614a24965b4405ff95890e0 # v4
         with:

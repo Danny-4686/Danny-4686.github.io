@@ -3,6 +3,7 @@ import { protectManagedUploadRequest } from './managed-upload-security.js';
 import { protectAdminRequest } from './request-security.js';
 import { addTransportSecurity, redirectToHttps } from './transport-security.js';
 export { CommunityStore } from './community-store-runtime.js';
+export {InfinitySector} from './infinity-sector.js';
 
 export default {
   async fetch(request, env, ctx) {

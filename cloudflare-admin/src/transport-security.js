@@ -15,6 +15,7 @@ export function redirectToHttps(request) {
 }
 
 export function addTransportSecurity(response) {
+  if(response.status===101)return response;
   const headers = new Headers(response.headers);
   headers.set('Strict-Transport-Security', 'max-age=31536000; includeSubDomains');
   headers.set('X-Content-Type-Options', 'nosniff');

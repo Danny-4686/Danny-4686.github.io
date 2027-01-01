@@ -3,14 +3,28 @@
   <head>
     <meta charset="UTF-8">
     <script src="/assets/js/site-gate.js"></script>
-    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-    <meta name="description" content="Pilot your ship through Haven, mine asteroids and upgrade your drive in Infinity Galaxy, a 3D CloudLab Arcade prototype.">
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover"
+   >
+    <meta
+      name="description"
+      content="Pilot your ship through Haven, mine asteroids and upgrade your drive in Infinity Galaxy, a 3D CloudLab Arcade prototype."
+   >
     <meta name="theme-color" content="#050b15">
     <title>Infinity Galaxy | CloudLab Arcade</title>
     <meta property="og:title" content="Infinity Galaxy | CloudLab Arcade">
-    <meta property="og:description" content="Explore Haven, mine asteroids and upgrade your Scout in this 3D solo prototype.">
-    <meta property="og:url" content="https://danny4686.com/games/infinity-galaxy/">
-    <meta property="og:image" content="https://danny4686.com/games/infinity-galaxy/cover.svg">
+    <meta
+      property="og:description"
+      content="Fly and mine together in Haven with CloudLab account progress and scalable 3D graphics."
+   >
+    <meta
+      property="og:url" content="https://danny4686.com/games/infinity-galaxy/"
+   >
+    <meta
+      property="og:image"
+      content="https://danny4686.com/games/infinity-galaxy/cover.svg"
+   >
     <meta name="twitter:card" content="summary">
     <meta name="twitter:title" content="Infinity Galaxy | CloudLab Arcade">
     <link rel="canonical" href="https://danny4686.com/games/infinity-galaxy/">
@@ -19,7 +33,12 @@
     <link rel="icon" href="/assets/icons/favicon-32x32.png" sizes="32x32">
     <link rel="apple-touch-icon" href="/assets/icons/apple-touch-icon.png">
     <link rel="manifest" href="/site.webmanifest">
-    <link rel="preload" href="/assets/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
+    <link
+      rel="preload"
+      href="/assets/fonts/inter-latin.woff2" as="font"
+      type="font/woff2"
+      crossorigin
+   >
     <link rel="stylesheet" href="game.css">
     <link rel="stylesheet" href="/assets/css/site-quality.css?v=20261018.1">
     <link rel="stylesheet" href="/assets/css/premium.css?v=20261015.1">
@@ -39,7 +58,7 @@
         <span class="mark">∞</span
         ><span
           >INFINITY GALAXY<small
-            >HAVEN SYSTEM / LOCAL SOLO PROTOTYPE</small
+            >HAVEN SYSTEM / SOLO + CLOUDLAB CO-OP</small
           ></span
         >
       </div>
@@ -47,8 +66,8 @@
     </header>
     <main id="hud" hidden>
       <aside class="objective">
-        <p class="eyebrow">01 / A SMALL BEGINNING</p>
-        <h1>Make your own orbit.</h1>
+        <p class="eyebrow">CONTRACT 001</p>
+        <h1>HAVEN / FLIGHT OPERATIONS</h1>
         <p id="mission">Mine 3 asteroids. Fit your first upgrade.</p>
         <span class="sector">● HAVEN <span>SAFE SECTOR</span></span>
       </aside>
@@ -131,6 +150,27 @@
         </button>
       </div>
       <p id="dockStatus"></p>
+      <label
+        >Anti-aliasing
+        <select id="antialias">
+          <option value="on">On</option>
+          <option value="off">Off</option>
+        </select></label
+      >
+      <section class="online-controls">
+        <p id="onlineStatus" role="status">
+          Solo · Progress saved on this device
+        </p>
+        <button id="connectOnline" type="button">
+          Fly together with CloudLab</button
+        ><button id="leaveOnline" type="button" hidden>
+          Return to solo save</button
+        ><a href="/login/">Sign in to CloudLab</a>
+        <p class="fine">
+          Co-op uses server-verified progress across devices. Your existing solo
+          save is kept separately.
+        </p>
+      </section>
       <div id="upgrades"></div>
       <div class="services">
         <button id="refuel" type="button">
@@ -155,17 +195,111 @@
             <option value="low">Low</option>
             <option value="medium" selected>Medium</option>
             <option value="high">High</option>
+            <option value="ultra">Ultra</option>
+            <option value="custom">Custom</option>
           </select></label
         ><label><input id="debug" type="checkbox"> Performance overlay</label>
-        <label>Flight motion <input id="motion" type="range" min="0" max="1" step="0.1" value="0.7"></label>
-        <label>Sound effects <input id="volume" type="range" min="0" max="1" step="0.05" value="0.25"></label>
-        <label><input id="adaptive" type="checkbox" checked> Auto graphics</label>
+        <label
+          >Rock textures
+          <select id="textures">
+            <option value="1k">1K / balanced</option>
+            <option value="2k">2K / close detail</option>
+          </select></label
+        ><small
+          >Texture changes reload the game after saving. Spacecraft maps use
+          compressed 2K/512px LODs.</small
+        >
+        <label
+          >Flight motion
+          <input
+            id="motion"
+            type="range"
+            min="0"
+            max="1"
+            step="0.1"
+            value="0.7"
+       ></label>
+        <label
+          >Sound effects
+          <input
+            id="volume"
+            type="range"
+            min="0"
+            max="1"
+            step="0.05"
+            value="0.25"
+       ></label>
+        <label
+          ><input id="adaptive" type="checkbox" checked> Auto graphics</label
+        >
+        <details id="customGraphics">
+          <summary>Individual graphics controls</summary>
+          <label
+            >Resolution
+            <input
+              data-graphics="resolution"
+              type="range"
+              min="0.5"
+              max="2"
+              step="0.1"
+              value="1"></label
+          ><label
+            >Asteroid density
+            <input
+              data-graphics="density"
+              type="range"
+              min="0.3"
+              max="1"
+              step="0.1"
+              value="0.8"></label
+          ><label
+            >Particles
+            <input
+              data-graphics="particles"
+              type="range"
+              min="0"
+              max="1"
+              step="0.1"
+              value="0.65"></label
+          ><label
+            >Reflections
+            <input
+              data-graphics="reflections"
+              type="range"
+              min="0"
+              max="1"
+              step="0.1"
+              value="0.55"></label
+          ><label
+            ><input data-graphics="shadows" type="checkbox"> Ship
+            shadows</label
+          ><label
+            ><input data-graphics="atmosphere" type="checkbox" checked>
+            Atmosphere approximation</label
+          ><label
+            ><input data-graphics="bloom" type="checkbox" checked> Selective
+            bloom</label
+          >
+          <p>
+            Volumetric shafts and per-object motion blur are not implemented.
+            Antialiasing is enabled when the renderer starts. The spacecraft
+            uses compressed 2K maps, with 512px maps in its low LOD.
+          </p>
+        </details>
       </div>
       <p class="fine">
-        Prototype v0.2 · Blood 0.0.29 / WebAssembly · WebGL2<br>Cloud saves,
-        multiplayer and additional sectors are planned.
+        Build v0.3 · Blood 0.0.29 / WebAssembly · WebGL2<br>CloudLab co-op
+        uses server-verified progress. Additional sectors are planned.
+      </p>
+      <p class="fine">
+        <a href="assets/credits.txt" target="_blank" rel="noopener"
+          >Asset licenses and credits</a
+        >
       </p>
     </dialog>
+    <script type="importmap">
+      { "imports": { "three": "./vendor/three.module.min.js" } }
+    </script>
     <script type="module" src="game.js"></script>
   </body>
 </html>

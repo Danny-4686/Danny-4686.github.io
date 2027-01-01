@@ -1,5 +1,6 @@
 import { handleCommunityApi as handleBaseCommunityApi } from './community-api.js';
 import { handleRobloxAvatar } from './roblox-avatar.js';
+import {handleInfinityApi} from './infinity-api.js';
 
 const API_PREFIX = '/v1';
 const COMMUNITY_BUILD = '2026-10-14.3';
@@ -141,6 +142,7 @@ export async function handleCommunityApi(request, env) {
   const url = new URL(request.url);
   const path = pathAfterPrefix(url.pathname);
   const method = request.method.toUpperCase();
+  if(path.startsWith('/infinity/')){const session=await readCurrentSession(request,env);if(session.serviceUnavailable)return json(request,env,{error:'Account service unavailable.'},503);return handleInfinityApi(request,env,{session,origins:allowedOrigins(env),json:(data,status=200)=>json(request,env,data,status)});}
 
   if (path === '/health' && method === 'GET') {
     const baseResponse = await handleBaseCommunityApi(request, env);

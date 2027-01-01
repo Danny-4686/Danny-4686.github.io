@@ -13,9 +13,17 @@ routes = [
 name = "COMMUNITY"
 class_name = "CommunityStore"
 
+[[durable_objects.bindings]]
+name = "INFINITY"
+class_name = "InfinitySector"
+
 [[migrations]]
 tag = "community-v1"
 new_sqlite_classes = ["CommunityStore"]
+
+[[migrations]]
+tag = "infinity-v1"
+new_sqlite_classes = ["InfinitySector"]
 
 [vars]
 GITHUB_OWNER = "Danny-4686"

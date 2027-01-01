@@ -2,8 +2,10 @@ import { Simulation } from "./simulation.js";
 import { GalaxyRenderer, T } from "./renderer.js";
 import { Input } from "./input.js";
 import { load, save } from "./persistence.js";
-import { UPGRADES, price, capacity, format } from "./config.js";
+import { UPGRADES, price, capacity, format, field } from "./config.js";
 import { FlightAudio } from "./audio.js";
+import { OnlineSession } from "./online.js";
+import { customGraphics } from "./graphics.js";
 const audio = new FlightAudio();
 const $ = (id) => document.getElementById(id);
 let sim,
@@ -19,6 +21,8 @@ let sim,
   frames = 0,
   frameSum = 0,
   fps = 0;
+let online = null,
+  lastNetwork = 0;
 const orientation = new T.Quaternion(),
   rotation = new T.Quaternion(),
   euler = new T.Euler(0, 0, 0, "YXZ"),
@@ -28,11 +32,49 @@ const orientation = new T.Quaternion(),
   from = new T.Vector3(),
   to = new T.Vector3();
 const panel = $("panel");
+try {
+  $("textures").value = localStorage.getItem("ig:textures") || "1k";
+} catch {}
+$("textures").onchange = () => {
+  persist();
+  try {
+    localStorage.setItem("ig:textures", $("textures").value);
+  } catch {}
+  location.reload();
+};
+try {
+  $("antialias").value = localStorage.getItem("ig:antialias") || "on";
+} catch {}
+$("antialias").onchange = () => {
+  persist();
+  try {
+    localStorage.setItem("ig:antialias", $("antialias").value);
+  } catch {}
+  location.reload();
+};
+for (const el of document.querySelectorAll("[data-graphics]"))
+  el.addEventListener("input", () => {
+    if (!view) return;
+    view.settings[el.dataset.graphics] =
+      el.type === "checkbox" ? el.checked : Number(el.value);
+    view.setQuality("custom");
+    view.adaptive = false;
+    $("adaptive").checked = false;
+    $("quality").value = "custom";
+    try {
+      localStorage.setItem("ig:custom", JSON.stringify(view.settings));
+      localStorage.setItem("ig:quality", "custom");
+    } catch {}
+  });
 function toast(text) {
   $("toast").textContent = text;
   toastUntil = time + 3;
 }
 function persist() {
+  if (online?.mode === "online") {
+    if (online.ready) $("saveStatus").textContent = "Cloud progress active";
+    return;
+  }
   if (sim)
     $("saveStatus").textContent = save(sim.state)
       ? "Saved on this device"
@@ -44,7 +86,7 @@ function distance() {
 }
 function services() {
   if (!started) return;
-  audio.update(0,false,false);
+  audio.update(0, false, false);
   $("panelTitle").textContent = "Flight paused";
   renderShop();
   panel.showModal();
@@ -78,6 +120,10 @@ function renderShop() {
       button.disabled =
         !near || s[9] < price(u, s[u.slot]) || s[u.slot] >= u.max;
       button.addEventListener("click", () => {
+        if (online?.mode === "online") {
+          online.action("buy", i);
+          return;
+        }
         if (distance() < 90 && sim.buy(i)) {
           persist();
           renderShop();
@@ -92,6 +138,10 @@ $("close").onclick = () => panel.close();
 $("menu").onclick = services;
 $("dock").onclick = services;
 $("refuel").onclick = () => {
+  if (online?.mode === "online") {
+    online.action("service");
+    return;
+  }
   if (distance() < 90) {
     sim.state[6] = capacity(sim.state);
     sim.state[7] = sim.state[8] = 100;
@@ -100,6 +150,10 @@ $("refuel").onclick = () => {
   }
 };
 $("recover").onclick = () => {
+  if (online?.mode === "online") {
+    online.action("recover");
+    return;
+  }
   sim.state.set([0, 0, 45, 0, 0, 0]);
   sim.state[6] = capacity(sim.state);
   sim.state[7] = sim.state[8] = 100;
@@ -111,9 +165,44 @@ $("quality").onchange = () => {
   $("adaptive").checked = false;
   if (view) view.adaptive = false;
   view?.setQuality($("quality").value);
+  if (view)
+    for (const el of document.querySelectorAll("[data-graphics]")) {
+      const value = view.settings[el.dataset.graphics];
+      if (el.type === "checkbox") el.checked = value;
+      else el.value = String(value);
+    }
   try {
     localStorage.setItem("ig:quality", $("quality").value);
   } catch {}
+};
+$("connectOnline").onclick = async () => {
+  persist();
+  $("connectOnline").disabled = true;
+  try {
+    await online.join();
+    $("leaveOnline").hidden = false;
+    $("connectOnline").hidden = true;
+    orientation.identity();
+    renderShop();
+  } catch (e) {
+    online.leave();
+    sim.state.set(load());
+    sim.rocks.set(field());
+    view.fleet.update([]);
+    $("onlineStatus").textContent = e.message;
+  } finally {
+    $("connectOnline").disabled = false;
+  }
+};
+$("leaveOnline").onclick = () => {
+  online.leave();
+  sim.state.set(load());
+  sim.rocks.set(field());
+  orientation.identity();
+  view.fleet.update([]);
+  $("leaveOnline").hidden = true;
+  $("connectOnline").hidden = false;
+  renderShop();
 };
 $("adaptive").onchange = () => {
   if (view) view.adaptive = $("adaptive").checked;
@@ -193,7 +282,7 @@ function hud() {
     s[6] < 15 ? "LOW FUEL / REQUEST TOW IN SERVICES" : "VECTOR DRIVE / SCOUT";
   if (time > toastUntil) $("toast").textContent = "";
   $("performance").textContent =
-    `${fps > 0 ? `${fps.toFixed(0)} FPS · ${(1000 / fps).toFixed(1)} ms` : "Sampling frame times…"}\n${view.renderer.info.render.calls} draw calls · ${view.renderer.info.render.triangles.toLocaleString()} triangles\n700 asteroids · 180 sparks · 48 debris slots\nBloom: ${view.post.enabled && view.post.supported ? "HDR" : "off"} · Motion: ${view.feel.intensity.toFixed(1)}\nMemory: ${Math.round(sim.e.memory.buffer.byteLength / 1024)} KiB WASM\nNetwork: local solo`;
+    `${fps > 0 ? `${fps.toFixed(0)} FPS · ${(1000 / fps).toFixed(1)} ms` : "Sampling frame times…"}\n${view.renderer.info.render.calls} draw calls · ${view.renderer.info.render.triangles.toLocaleString()} triangles\n700 mineable + 1,800 distant asteroids · 180 sparks · 48 debris slots\nBloom: ${view.post.enabled && view.post.supported ? "HDR" : "off"} · Motion: ${view.feel.intensity.toFixed(1)}\nMemory: ${Math.round(sim.e.memory.buffer.byteLength / 1024)} KiB WASM\nNetwork: ${online?.mode === "online" ? (online.ready ? "CloudLab co-op / " + view.fleet.peers.size + " nearby peers" : "disconnected") : "local solo"}`;
   radar();
 }
 function frame(now) {
@@ -209,7 +298,15 @@ function frame(now) {
   }
   if (!sim || !view) return;
   const controls = input.sample(),
-    active = started && !panel.open;
+    active =
+      started && !panel.open && (online?.mode !== "online" || online.ready);
+  if (online?.mode === "online" && now - lastNetwork > 50) {
+    lastNetwork = now;
+    online.send(
+      active ? controls : { throttle: 0, strafe: 0, boost: false, fire: false },
+      orientation,
+    );
+  }
   audio.update(
     Math.hypot(sim.state[3], sim.state[4], sim.state[5]),
     controls.boost,
@@ -236,7 +333,7 @@ function frame(now) {
       sim.step(direction, Math.min(1, strength), controls.boost, h);
       accumulator -= h;
     }
-    if (controls.fire && time - shotTime > 0.18) {
+    if (controls.fire && time - shotTime > 0.18 && online?.mode !== "online") {
       shotTime = time;
       forward.set(0, 0, -1).applyQuaternion(orientation);
       const index = sim.mine(forward),
@@ -248,6 +345,20 @@ function frame(now) {
         const b = index * 8,
           a = sim.rocks;
         to.set(a[b], a[b + 1], a[b + 2]);
+        const contact = view.belt.contact(index, from, forward);
+        if (contact) to.copy(contact);
+        else {
+          const projection = to.clone().sub(from).dot(forward),
+            miss = to.distanceToSquared(from) - projection * projection;
+          to.copy(forward)
+            .multiplyScalar(
+              Math.max(
+                0,
+                projection - Math.sqrt(Math.max(0, a[b + 3] ** 2 - miss)),
+              ),
+            )
+            .add(from);
+        }
         destroyed = a[b + 4] <= 0;
         $("target").textContent = destroyed
           ? "RESOURCE COLLECTED"
@@ -259,7 +370,10 @@ function frame(now) {
       audio.shot(destroyed);
     }
     const s = sim.state;
-    if (s[7] <= 0 || Math.hypot(s[0], s[1], s[2]) > 2800) {
+    if (
+      online?.mode !== "online" &&
+      (s[7] <= 0 || Math.hypot(s[0], s[1], s[2]) > 2800)
+    ) {
       s.set([0, 0, 45, 0, 0, 0]);
       s[6] = capacity(s);
       s[7] = s[8] = 100;
@@ -283,8 +397,50 @@ function frame(now) {
 async function boot() {
   try {
     sim = await Simulation.create(load());
-    view = new GalaxyRenderer($("space"), sim.rocks);
+    view = await GalaxyRenderer.create(
+      $("space"),
+      sim.rocks,
+      (text) => ($("bootStatus").textContent = text),
+    );
     input = new Input($("space"));
+    online = new OnlineSession(
+      sim,
+      (msg) => {
+        view.fleet.update(msg.players || []);
+        view.belt.last = -1;
+        if (msg.type === "welcome") orientation.fromArray(msg.q);
+        if (msg.action === "recover") orientation.identity();
+        for (const event of msg.events || []) {
+          const a = sim.rocks,
+            b = event.index * 8;
+          if (b < 0 || b >= a.length) continue;
+          from.set(...event.from);
+          to.set(a[b], a[b + 1], a[b + 2]);
+          view.shot(from, to, event.destroyed, event.by === online.id);
+          if (event.by === online.id) audio.shot(event.destroyed);
+        }
+        const key = [
+          msg.state[9],
+          msg.state[10],
+          msg.state[11],
+          msg.state[12],
+          Math.floor(distance() / 90),
+        ].join(":");
+        if (panel.open && (online.lastShopKey !== key || msg.action)) {
+          online.lastShopKey = key;
+          renderShop();
+        }
+      },
+      (text) => {
+        $("onlineStatus").textContent = text;
+        $("saveStatus").textContent =
+          online?.mode === "online"
+            ? online.ready
+              ? "Cloud progress active"
+              : "Online connection pending"
+            : "Saved on this device";
+      },
+    );
     let motion = matchMedia("(prefers-reduced-motion: reduce)").matches
       ? 0
       : 0.7;
@@ -303,7 +459,11 @@ async function boot() {
     $("volume").value = String(audio.volume);
     try {
       const q = localStorage.getItem("ig:quality");
-      if (["low", "medium", "high"].includes(q)) {
+      if (["low", "medium", "high", "ultra", "custom"].includes(q)) {
+        if (q === "custom")
+          view.settings = customGraphics(
+            JSON.parse(localStorage.getItem("ig:custom") || "{}"),
+          );
         $("quality").value = q;
         view.setQuality(q);
       } else if (matchMedia("(pointer:coarse)").matches) {
@@ -311,6 +471,11 @@ async function boot() {
         view.setQuality("low");
       }
     } catch {}
+    for (const el of document.querySelectorAll("[data-graphics]")) {
+      const value = view.settings[el.dataset.graphics];
+      if (el.type === "checkbox") el.checked = value;
+      else el.value = String(value);
+    }
     $("launch").disabled = false;
     $("launch").textContent = "Launch into Haven →";
     $("bootStatus").textContent = "Flight systems ready";
