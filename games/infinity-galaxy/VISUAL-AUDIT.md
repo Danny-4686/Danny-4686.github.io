@@ -18,3 +18,12 @@ Preserve Blood simulation, local saves and website navigation. The newest brief 
 The first scan replacement still read as thin slabs, the first target was excessively shiny, and generic repeated fragments did not match the parent rock. Three fuller licensed scans now retain original close geometry, matte mapped materials and restrained composition variants. Four distance levels and hysteresis maintain detail near the camera without using hero geometry across the belt.
 
 Mining now resolves visible surface contact, anchors temporary scorches to the rotating rock, and breaks the matching near mesh into eight capped pieces. Chips, soft dust, brief light, original layered stone impacts, restrained recoil and a compact integrity meter provide feedback. Cosmetic ore does not change payouts. Actual GPU captures exposed unstable tangent shading and cut-face artifacts during development; these must be reviewed alongside the finite-framebuffer regression before release. The ten-second RTX 3060 sample averages about 237 FPS but includes an isolated 75 ms interval; stable frame pacing across all devices is not established.
+
+
+## v0.5 planet and lighting follow-up
+
+The previous bright Earth-like globe, broad repetitive ring and arbitrary fill made the scene feel like a lit display model. Cloud cover was mixed directly into surface color; bloom also used a different color curve from direct rendering.
+
+Haven now has a clear day/night shape, ocean glints, cloud-masked city lights, separate drifting cloud/atmosphere shells and a mapped airless moon. One world-space sun aligns all body shading, the visible disk and spacecraft shadows. The decorative ring is removed; the starfield and environment are restrained. Dark target visibility is maintained by converting the existing muzzle light into a forward work lamp, without adding a light or shadow pass. A shared ACES/sRGB output path removes the old quality-dependent color curve.
+
+The actual GPU regression retains matching launch/close/Low shots, moon detail and solar alignment, finite framebuffer samples and an opaque HDR/direct RGB comparison. The matched RTX 3060 runs hold near 240 FPS, with GPU p95 bounded by the baseline in all three scenarios. These short samples do not establish universal performance or physically exact scattering. No ray-marched atmosphere, volumetric fog, additional full-screen lighting pass or higher-resolution Earth map was introduced.

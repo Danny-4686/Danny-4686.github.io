@@ -1,15 +1,16 @@
 import * as T from "./vendor/three.module.min.js";
 import { ROCK_COUNT } from "./config.js";
-import { environment } from "./textures.js";
+import { environment } from "./textures.js?v=0.5.0";
+import { SUN_DIRECTION, LIGHTING, createSun } from "./lighting.js";
 import { createPlayerShip } from "./licensed-ship.js?v=0.3.1";
-import { loadLibrary } from "./asset-library.js?v=0.4.0";
+import { loadLibrary } from "./asset-library.js?v=0.5.0";
 import { AsteroidBelt } from "./asteroid-belt.js?v=0.4.0";
 import { DistantBelt } from "./distant-belt.js?v=0.4.0";
 import { graphicsPreset } from "./graphics.js";
 import { RemoteFleet } from "./remote-fleet.js?v=0.3.1";
 import { MiningEffects } from "./mining-effects.js";
 import { FlightFeel } from "./flight-feel.js";
-import { PostProcessing } from "./postprocessing.js";
+import { PostProcessing } from "./postprocessing.js?v=0.5.0";
 export { T };
 function readAntialias() {
   try {
@@ -47,7 +48,7 @@ export class GalaxyRenderer {
         powerPreference: "high-performance",
       });
     this.renderer.toneMapping = T.ACESFilmicToneMapping;
-    this.renderer.toneMappingExposure = 1.1;
+    this.renderer.toneMappingExposure = LIGHTING.exposure;
     this.renderer.info.autoReset = false;
     this.post = new PostProcessing(this.renderer);
     this.feel = new FlightFeel();
@@ -68,9 +69,12 @@ export class GalaxyRenderer {
     this.environmentTarget = environment(this.renderer);
     this.scene.environment = this.environmentTarget.texture;
     this.scene.environmentIntensity = 0.55;
-    this.scene.add(new T.HemisphereLight(0xa2b0bd, 0x080a0d, 0.5));
-    const sun = (this.sun = new T.DirectionalLight(0xffe5c7, 3.2));
-    sun.position.set(-600, 400, 600);
+    this.scene.add(new T.HemisphereLight(0x9ba9b5, 0x050608, LIGHTING.ambient));
+    const sun = (this.sun = new T.DirectionalLight(
+      0xfff4e5,
+      LIGHTING.sunlight,
+    ));
+    sun.position.copy(SUN_DIRECTION).multiplyScalar(1000);
     this.scene.add(sun);
     this.scene.add(sun.target);
     sun.shadow.mapSize.set(1024, 1024);
@@ -81,9 +85,9 @@ export class GalaxyRenderer {
     sun.shadow.camera.near = 1;
     sun.shadow.camera.far = 1800;
     sun.shadow.bias = -0.0004;
-    const rim = new T.DirectionalLight(0x8d9cac, 0.4);
-    rim.position.set(500, -100, 100);
-    this.scene.add(rim);
+    this.earthshine = new T.DirectionalLight(0x668cb4, LIGHTING.earthshine);
+    this.earthshine.position.copy(this.library.planet.group.position);
+    this.scene.add(this.earthshine, this.earthshine.target);
     this.ship = this.makeShip();
     this.fleet = new RemoteFleet(this.scene, this.library.shipLow);
     this.scene.add(this.ship);
@@ -118,8 +122,10 @@ export class GalaxyRenderer {
     texture.mapping = T.EquirectangularReflectionMapping;
     texture.colorSpace = T.SRGBColorSpace;
     this.scene.background = texture;
-    this.scene.backgroundIntensity = 0.2;
+    this.scene.backgroundIntensity = LIGHTING.sky;
     this.scene.backgroundRotation.y = 0.6;
+    this.solarDisk = createSun();
+    this.scene.add(this.solarDisk);
     this.stars = new T.Group();
   }
   makePlanet() {
@@ -207,9 +213,13 @@ export class GalaxyRenderer {
     this.shield.scale.set(1, 0.45, 1.1);
     this.ship.add(this.shield);
     this.shieldFlash = 0;
-    this.muzzle = new T.PointLight(0x8dfaff, 0, 35, 2);
+    // Reuse the muzzle light slot as a forward work lamp. No extra light or
+    // shadow pass; its cone keeps the ship itself out of the bright beam.
+    this.muzzle = new T.SpotLight(0xe7edf5, 1300, 240, 0.26, 0.6, 2);
     this.ship.add(this.muzzle);
     this.muzzle.position.set(0, 1, -5);
+    this.muzzle.target.position.set(0, 0, -260);
+    this.ship.add(this.muzzle.target);
   }
   updateRocks(rocks, time) {
     this.belt.update(
@@ -227,7 +237,7 @@ export class GalaxyRenderer {
       mount.getWorldPosition(this.offset);
       from = this.offset;
       this.feel.kick(0.045);
-      this.muzzle.intensity = 13;
+      this.muzzle.intensity = 2100;
     }
     this.mining.pulse(from, to);
   }
@@ -277,7 +287,7 @@ export class GalaxyRenderer {
       group.mesh.receiveShadow = this.settings.shadows && group.lod <= 1;
     }
     this.scene.environmentIntensity = this.settings.reflections;
-    this.library.planet.atmosphere.visible = this.settings.atmosphere;
+    this.library.planet.setQuality(this.settings);
     this.ship.userData.lod.autoUpdate = q !== "low";
     this.ship.userData.lod.levels[0].object.visible = q !== "low";
     this.ship.userData.lod.levels[1].object.visible = q === "low";
@@ -385,15 +395,19 @@ export class GalaxyRenderer {
     this.ship.userData.engines.forEach(
       (e) => (e.intensity = input.throttle ? (input.boost ? 16 : 8) : 2),
     );
-    this.muzzle.intensity *= Math.exp(-dt * 20);
+    this.muzzle.intensity =
+      1300 + (this.muzzle.intensity - 1300) * Math.exp(-dt * 20);
     this.shieldFlash *= Math.exp(-dt * 10);
     this.shield.material.uniforms.strength.value = this.shieldFlash;
     this.sun.position
       .copy(this.ship.position)
-      .add(this.offset.set(-600, 400, 600));
+      .addScaledVector(SUN_DIRECTION, 1000);
     this.sun.target.position.copy(this.ship.position);
-    this.planet.rotation.y = time * 0.004;
-    this.planetSurface.material.uniforms.time.value = time;
+    this.earthshine.target.position.copy(this.ship.position);
+    this.solarDisk.position
+      .copy(this.camera.position)
+      .addScaledVector(SUN_DIRECTION, 14900);
+    this.library.planet.update(time);
     this.station.rotation.z = time * 0.025;
     if (time - this.lastRockUpdate > 1 / (this.quality === "low" ? 15 : 30)) {
       this.updateRocks(rocks, time);

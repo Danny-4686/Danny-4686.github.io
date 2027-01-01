@@ -31,7 +31,7 @@
       "source": "https://www.solarsystemscope.com/textures/",
       "author": "Solar System Scope / INOVE, based on NASA imagery",
       "license": "CC-BY-4.0",
-      "modifications": "Source images unchanged; day/night/cloud/atmosphere/ring composition in shaders."
+      "modifications": "Source images unchanged; day/night, ocean highlight, cloud shadow and separate cloud/atmosphere shell shading. Moon uses rough airless-body shading. Original solar disk and environment."
     }
   },
   "assets": [
@@ -343,6 +343,17 @@
         "height": 1024
       },
       "source": "https://www.solarsystemscope.com/textures/download/2k_stars_milky_way.jpg"
+    },
+    {
+      "path": "haven-moon.jpg",
+      "bytes": 1053869,
+      "sha256": "2764ba6535ea0481a062846ee033cc7a909dae05b31a8fd13f3e98f3a7fd92bd",
+      "sourceGroup": "astronomy",
+      "dimensions": {
+        "width": 2048,
+        "height": 1024
+      },
+      "source": "https://www.solarsystemscope.com/textures/download/2k_moon.jpg"
     }
   ]
 }
