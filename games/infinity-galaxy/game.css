@@ -1,0 +1,532 @@
+@font-face {
+  font-family: Inter;
+  src: url("/assets/fonts/inter-latin.woff2");
+}
+* {
+  box-sizing: border-box;
+}
+html,
+body {
+  margin: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: #030812;
+  color: #dce7f1;
+  font:
+    14px Inter,
+    system-ui,
+    sans-serif;
+}
+#space {
+  display: block;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+}
+button,
+a,
+select,
+input {
+  font: inherit;
+}
+button {
+  cursor: pointer;
+  background: #122431;
+  border: 1px solid #406274;
+  color: #dcecf4;
+  border-radius: 4px;
+  padding: 10px 16px;
+}
+button:hover {
+  border-color: #99eadc;
+  background: #1c3b48;
+}
+button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+button:focus-visible,
+a:focus-visible,
+select:focus-visible {
+  outline: 2px solid #a4ffe8;
+  outline-offset: 4px;
+}
+a {
+  color: #b7c6d6;
+  text-decoration: none;
+}
+kbd {
+  font: 10px Inter;
+  color: #8cabbc;
+  margin-left: 10px;
+}
+.topbar {
+  position: absolute;
+  inset: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 22px 28px;
+  background: linear-gradient(#040913dd, transparent);
+  z-index: 2;
+}
+.identity {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  letter-spacing: 3px;
+  font-size: 12px;
+}
+.identity small {
+  display: block;
+  color: #698496;
+  letter-spacing: 2px;
+  font-size: 8px;
+  margin-top: 7px;
+}
+.mark {
+  font-size: 37px;
+  color: #b0e7e8;
+}
+.eyebrow {
+  font-size: 9px;
+  letter-spacing: 2px;
+  color: #8da7ba;
+}
+.welcome {
+  position: absolute;
+  left: 8%;
+  top: 25%;
+  max-width: 560px;
+}
+.welcome h2 {
+  font-weight: 300;
+  font-size: clamp(42px, 7vw, 94px);
+  line-height: 1;
+  letter-spacing: 6px;
+  margin: 25px 0;
+}
+.welcome h2 span {
+  color: #a2d6e2;
+  letter-spacing: 13px;
+}
+.welcome p {
+  color: #b2c5d4;
+  line-height: 1.8;
+}
+.welcome button {
+  margin: 16px 0;
+  background: #b0e8df;
+  color: #06212a;
+  border: none;
+  min-width: 245px;
+  font-weight: 600;
+}
+.welcome small,
+.fine {
+  font-size: 10px;
+  line-height: 1.8;
+  color: #7992a5;
+}
+.objective {
+  position: absolute;
+  top: 130px;
+  left: 32px;
+  pointer-events: none;
+}
+.objective h1 {
+  font-size: 21px;
+  font-weight: 400;
+  margin: 12px 0;
+}
+.objective > p:not(.eyebrow) {
+  font-size: 11px;
+  color: #91a8b8;
+}
+.sector {
+  display: inline-block;
+  margin-top: 24px;
+  font-size: 10px;
+  color: #92dfc9;
+  letter-spacing: 2px;
+}
+.sector span {
+  margin-left: 15px;
+  font-size: 8px;
+  color: #718b9d;
+}
+.wallet {
+  position: absolute;
+  right: 32px;
+  top: 130px;
+  text-align: right;
+}
+.wallet strong {
+  display: block;
+  font-size: 30px;
+  font-weight: 400;
+  margin: 7px 0;
+}
+.wallet small {
+  color: #778c9d;
+  font-size: 9px;
+}
+.reticle {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  text-align: center;
+  pointer-events: none;
+}
+.reticle i {
+  display: block;
+  margin: auto;
+  width: 30px;
+  height: 30px;
+  border: 1px solid #a9f5ed88;
+  border-radius: 50%;
+  outline: 1px solid #a9f5ed22;
+  outline-offset: 7px;
+}
+.reticle span {
+  display: block;
+  font-size: 7px;
+  letter-spacing: 2px;
+  margin-top: 22px;
+  color: #95c3c6;
+}
+.target {
+  position: absolute;
+  top: 59%;
+  width: 100%;
+  text-align: center;
+  color: #a1b6bf;
+  font-size: 9px;
+  letter-spacing: 2px;
+  pointer-events: none;
+}
+#toast {
+  position: absolute;
+  top: 64%;
+  width: 100%;
+  text-align: center;
+  color: #a9f7d9;
+  font-size: 12px;
+  pointer-events: none;
+}
+.telemetry {
+  position: absolute;
+  bottom: 100px;
+  left: 32px;
+  width: 175px;
+}
+.telemetry > div {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 10px 0;
+}
+.telemetry small {
+  font-size: 8px;
+  letter-spacing: 1px;
+  width: 50px;
+  color: #97acbb;
+}
+meter {
+  width: 110px;
+  height: 6px;
+}
+meter::-webkit-meter-bar {
+  background: #18303e;
+  border: 0;
+}
+meter::-webkit-meter-optimum-value {
+  background: #9ae5d4;
+}
+.speed {
+  position: absolute;
+  bottom: 94px;
+  left: 50%;
+  transform: translateX(-50%);
+  text-align: center;
+}
+.speed strong {
+  font-size: 44px;
+  font-weight: 300;
+}
+.speed > span {
+  font-size: 10px;
+  color: #829bab;
+  margin-left: 8px;
+}
+.speed small {
+  display: block;
+  font-size: 8px;
+  letter-spacing: 2px;
+  color: #6f8a9e;
+  margin-top: 8px;
+}
+#radar {
+  position: absolute;
+  right: 28px;
+  bottom: 80px;
+  border: 1px solid #638d9a44;
+  border-radius: 50%;
+  background: #06132266;
+  width: 140px;
+  height: 140px;
+}
+.flightbar {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 16px 28px;
+  background: linear-gradient(transparent, #020812);
+}
+.flightbar > span {
+  font-size: 10px;
+  color: #6d879b;
+}
+dialog {
+  color: #dce7f1;
+  background: #08131fed;
+  border: 1px solid #365162;
+  border-radius: 10px;
+  padding: 26px;
+  width: min(550px, 94vw);
+  max-height: 85dvh;
+  overflow: auto;
+  box-shadow: 0 20px 100px #000b;
+}
+dialog::backdrop {
+  background: #01071088;
+  backdrop-filter: blur(8px);
+}
+.panel-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.panel-heading h2 {
+  font-size: 25px;
+  font-weight: 400;
+  margin: 10px 0;
+}
+.panel-heading button {
+  font-size: 22px;
+  padding: 5px 12px;
+}
+#dockStatus {
+  font-size: 11px;
+  color: #9fbdc9;
+  margin-bottom: 20px;
+}
+.upgrade {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-top: 1px solid #26404e;
+  padding: 17px 0;
+  gap: 10px;
+}
+.upgrade strong {
+  font-size: 13px;
+  font-weight: 500;
+}
+.upgrade small {
+  display: block;
+  margin-top: 6px;
+  font-size: 10px;
+  color: #849eaf;
+}
+.upgrade button {
+  font-size: 11px;
+  min-width: 110px;
+}
+.services {
+  display: grid;
+  gap: 8px;
+  margin: 15px 0;
+}
+.services button {
+  font-size: 11px;
+}
+details {
+  margin: 20px 0;
+  color: #90aabd;
+  font-size: 11px;
+  line-height: 1.8;
+}
+summary {
+  cursor: pointer;
+}
+.settings {
+  display: flex;
+  gap: 18px;
+  align-items: center;
+  flex-wrap: wrap;
+  font-size: 11px;
+}
+.settings select {
+  background: #172d3e;
+  color: #cce2eb;
+  border: 1px solid #365162;
+  padding: 6px;
+}
+.fine {
+  margin-top: 22px;
+}
+#performance {
+  position: absolute;
+  right: 25px;
+  top: 220px;
+  color: #98c2c0;
+  font: 10px monospace;
+  pointer-events: none;
+}
+.touch {
+  display: none;
+}
+[hidden] {
+  display: none !important;
+}
+@media (pointer: coarse) {
+  .touch {
+    display: flex;
+    position: absolute;
+    bottom: 68px;
+    left: 14px;
+    right: 14px;
+    justify-content: space-between;
+    pointer-events: none;
+  }
+  .touch > div {
+    display: flex;
+    gap: 7px;
+  }
+  .touch button {
+    pointer-events: auto;
+    touch-action: none;
+    font-size: 11px;
+    padding: 14px 12px;
+    background: #122735b3;
+  }
+  .flightbar > span {
+    display: none;
+  }
+  .telemetry {
+    bottom: 135px;
+  }
+  .speed {
+    bottom: 138px;
+  }
+  #radar {
+    bottom: 135px;
+    width: 85px;
+    height: 85px;
+  }
+}
+@media (max-width: 650px) {
+  .topbar {
+    padding: 14px;
+  }
+  .topbar > a {
+    font-size: 10px;
+  }
+  .identity {
+    font-size: 9px;
+    letter-spacing: 1px;
+  }
+  .identity small {
+    display: none;
+  }
+  .mark {
+    font-size: 25px;
+  }
+  .topbar button {
+    padding: 8px;
+    font-size: 10px;
+  }
+  .topbar kbd {
+    display: none;
+  }
+  .objective {
+    top: 90px;
+    left: 16px;
+  }
+  .objective h1 {
+    font-size: 16px;
+  }
+  .objective .eyebrow {
+    font-size: 7px;
+  }
+  .objective > p:not(.eyebrow) {
+    font-size: 9px;
+    max-width: 190px;
+  }
+  .sector {
+    margin-top: 8px;
+    font-size: 8px;
+  }
+  .sector span {
+    display: none;
+  }
+  .wallet {
+    top: 90px;
+    right: 16px;
+  }
+  .wallet strong {
+    font-size: 24px;
+  }
+  .wallet small {
+    font-size: 8px;
+  }
+  .telemetry {
+    left: 16px;
+    width: 125px;
+  }
+  .telemetry small {
+    font-size: 7px;
+    width: 40px;
+  }
+  .telemetry meter {
+    width: 70px;
+  }
+  .flightbar {
+    padding: 12px 16px;
+  }
+  .flightbar > span {
+    display: none;
+  }
+  .flightbar button {
+    margin-left: auto;
+  }
+  .welcome {
+    top: 25%;
+    left: 7%;
+  }
+  #radar {
+    right: 16px;
+  }
+  .reticle span {
+    font-size: 6px;
+  }
+  .target {
+    top: 61%;
+    font-size: 7px;
+  }
+  #toast {
+    top: 66%;
+    padding: 0 30px;
+  }
+  #performance {
+    font-size: 8px;
+    top: 200px;
+  }
+}

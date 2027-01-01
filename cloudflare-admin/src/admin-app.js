@@ -10,6 +10,7 @@ export const ADMIN_JS = String.raw`
   var DRAFT_KEY = 'cloudlab-admin:journal-draft';
   var TITLES = { overview: 'Overview', journal: 'Journal', projects: 'Projects', homepage: 'Homepage', arcade: 'Arcade', abyss: 'Fresh Abyss', site: 'Site controls' };
   var GAMES = [
+    { id: 'infinity-galaxy', name: 'Infinity Galaxy', category: 'Arcade', emoji: '🚀' },
     { id: 'breakout', name: 'Breakout', category: 'Arcade', emoji: '🧱' },
     { id: 'connect-four', name: 'Connect Four', category: 'Strategy', emoji: '🔴' },
     { id: 'cloud-hopper', name: 'Cloud Hopper', category: 'Arcade', emoji: '☁️' },

@@ -165,7 +165,7 @@ for (const page of filesUnder(join(root, 'games'), '.html').filter((path) => dir
 const arcadePage = join(root, 'games', 'index.html');
 const arcadeHtml = readFileSync(arcadePage, 'utf8');
 const arcadeGameIds = [...arcadeHtml.matchAll(/\bdata-game-id="([^"]+)"/g)].map((match) => match[1]);
-if (arcadeGameIds.length !== 18) fail(arcadePage, `expected 18 game cards, found ${arcadeGameIds.length}`);
+if (arcadeGameIds.length !== 19) fail(arcadePage, `expected 19 game cards, found ${arcadeGameIds.length}`);
 const summaryCount = arcadeHtml.match(/id="arcadeGameCount">(\d+)</)?.[1];
 if (Number(summaryCount) !== arcadeGameIds.length) fail(arcadePage, `Playable games count ${summaryCount} does not match ${arcadeGameIds.length} game cards`);
 const descriptionCount = arcadeHtml.match(/content="Play (\d+) browser games/)?.[1];
@@ -252,7 +252,7 @@ try {
   const gatePath = join(root, SITE_GATE_PATH);
   const expectedGate = buildSiteGateScript({ closed: settings.siteClosed === true, redirect: settings.closedRedirect });
   if (!existsSync(gatePath)) fail(gatePath, 'emergency-close gate script is missing');
-  else if (readFileSync(gatePath, 'utf8') !== expectedGate) fail(gatePath, 'gate script does not match siteClosed/closedRedirect in site-settings.json; regenerate it with buildSiteGateScript');
+  else if (readFileSync(gatePath, 'utf8').replace(/\r\n/g, '\n') !== expectedGate) fail(gatePath, 'gate script does not match siteClosed/closedRedirect in site-settings.json; regenerate it with buildSiteGateScript');
 } catch (error) {
   fail(settingsPath, `invalid settings JSON: ${error.message}`);
 }
