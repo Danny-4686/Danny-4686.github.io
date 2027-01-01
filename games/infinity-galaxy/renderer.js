@@ -1,12 +1,13 @@
 import * as T from "./vendor/three.module.min.js";
 import { ROCK_COUNT } from "./config.js";
-import { environment, dustSprite } from "./textures.js";
+import { environment } from "./textures.js";
 import { createPlayerShip } from "./licensed-ship.js?v=0.3.1";
-import { loadLibrary } from "./asset-library.js?v=0.3.1";
-import { AsteroidBelt } from "./asteroid-belt.js";
-import { DistantBelt } from "./distant-belt.js";
+import { loadLibrary } from "./asset-library.js?v=0.4.0";
+import { AsteroidBelt } from "./asteroid-belt.js?v=0.4.0";
+import { DistantBelt } from "./distant-belt.js?v=0.4.0";
 import { graphicsPreset } from "./graphics.js";
 import { RemoteFleet } from "./remote-fleet.js?v=0.3.1";
+import { MiningEffects } from "./mining-effects.js";
 import { FlightFeel } from "./flight-feel.js";
 import { PostProcessing } from "./postprocessing.js";
 export { T };
@@ -26,7 +27,10 @@ export class GalaxyRenderer {
     });
     try {
       const library = await loadLibrary(renderer, progress);
-      return new GalaxyRenderer(canvas, rocks, { renderer, library });
+      const view = new GalaxyRenderer(canvas, rocks, { renderer, library });
+      progress?.("Preparing rock and mining shaders…");
+      await renderer.compileAsync(view.scene, view.camera);
+      return view;
     } catch (error) {
       renderer.dispose();
       throw error;
@@ -92,75 +96,19 @@ export class GalaxyRenderer {
     this.makeStation();
     if (this.inspection === "ship") this.station.visible = false;
     this.makeFlightEffects();
-    this.beam = new T.Line(
-      new T.BufferGeometry().setFromPoints([new T.Vector3(), new T.Vector3()]),
-      new T.LineBasicMaterial({
-        color: 0x92fff5,
-        transparent: true,
-        opacity: 0.9,
-      }),
-    );
-    this.beam.visible = false;
-    this.beam.frustumCulled = false;
-    this.scene.add(this.beam);
-    this.beamLife = 0;
-    // Fixed particle pool: explosion fragments never grow the scene graph.
-    this.particles = Array.from({ length: 180 }, () => ({
-      p: new T.Vector3(),
-      v: new T.Vector3(),
-      life: 0,
-    }));
-    this.particleData = new Float32Array(540);
-    this.particleGeometry = new T.BufferGeometry();
-    this.particleGeometry.setAttribute(
-      "position",
-      new T.BufferAttribute(this.particleData, 3),
-    );
-    this.sparks = new T.Points(
-      this.particleGeometry,
-      new T.PointsMaterial({
-        color: 0xb9aa91,
-        size: 2.4,
-        map: dustSprite(),
-        opacity: 0.42,
-        transparent: true,
-        blending: T.AdditiveBlending,
-        depthWrite: false,
-      }),
-    );
-    this.sparks.frustumCulled = false;
-    this.scene.add(this.sparks);
-    this.shockwaves = Array.from({ length: 6 }, () => {
-      const mesh = new T.Mesh(
-        new T.RingGeometry(0.9, 1, 48),
-        new T.MeshBasicMaterial({
-          color: 0xffbd80,
-          transparent: true,
-          opacity: 0,
-          side: T.DoubleSide,
-          depthWrite: false,
-          blending: T.AdditiveBlending,
-        }),
-      );
-      mesh.visible = false;
-      this.scene.add(mesh);
-      return { mesh, life: 0 };
-    });
-    this.debris = new T.InstancedMesh(
-      this.library.rocks[2].geometries.at(-1),
-      this.library.rocks[2].material.clone(),
-      48,
-    );
-    this.debris.frustumCulled = false;
-    this.scene.add(this.debris);
-    this.debrisPool = Array.from({ length: 48 }, () => ({
-      p: new T.Vector3(),
-      v: new T.Vector3(),
-      life: 0,
-    }));
+    this.mining = new MiningEffects(this.scene, this.library, this.belt);
     this.setQuality("medium");
     addEventListener("resize", () => this.resize());
     this.resize();
+  }
+  async warmup() {
+    const previous = this.renderer.getRenderTarget();
+    try {
+      this.renderer.setRenderTarget(this.post.main || null);
+      await this.renderer.compileAsync(this.scene, this.camera);
+    } finally {
+      this.renderer.setRenderTarget(previous);
+    }
   }
   makeShip() {
     return createPlayerShip(this.library);
@@ -266,54 +214,43 @@ export class GalaxyRenderer {
   updateRocks(rocks, time) {
     this.belt.update(
       rocks,
-      this.ship.position,
+      this.camera.position,
       time,
       this.quality,
       this.settings?.density || 1,
     );
   }
-  shot(from, to, destroyed, anchored = true) {
-    const source = this.ship.userData.mounts[this.nextMuzzle ? 0 : 1];
-    this.nextMuzzle = !this.nextMuzzle;
+  pulse(from, to, anchored = true) {
     if (anchored) {
-      source.getWorldPosition(this.offset);
+      const mount = this.ship.userData.mounts[this.nextMuzzle ? 0 : 1];
+      this.nextMuzzle = !this.nextMuzzle;
+      mount.getWorldPosition(this.offset);
       from = this.offset;
+      this.feel.kick(0.045);
+      this.muzzle.intensity = 13;
     }
-    this.feel.kick(destroyed ? 0.24 : 0.075);
-    this.muzzle.intensity = destroyed ? 30 : 12;
-    if (destroyed && (this.settings?.particles ?? 1) > 0) {
-      const wave =
-        this.shockwaves.find((w) => w.life <= 0) || this.shockwaves[0];
-      wave.life = 1;
-      wave.mesh.position.copy(to);
-      wave.mesh.visible = true;
-      let n = 14;
-      for (const p of this.debrisPool)
-        if (p.life <= 0 && n-- > 0) {
-          p.p.copy(to);
-          p.v
-            .set(Math.random() - 0.5, Math.random() - 0.5, Math.random() - 0.5)
-            .multiplyScalar(22);
-          p.life = 1.8;
-        }
-    }
-    const a = this.beam.geometry.attributes.position;
-    a.setXYZ(0, from.x, from.y, from.z);
-    a.setXYZ(1, to.x, to.y, to.z);
-    a.needsUpdate = true;
-    this.beam.visible = true;
-    this.beamLife = 0.12;
-    let remaining = Math.ceil(
-      (destroyed ? 38 : 6) * (this.settings?.particles ?? 1),
-    );
-    for (const p of this.particles)
-      if (p.life <= 0 && remaining-- > 0) {
-        p.p.copy(to);
-        p.v
-          .set(Math.random() - 0.5, Math.random() - 0.5, Math.random() - 0.5)
-          .multiplyScalar(destroyed ? 35 : 10);
-        p.life = destroyed ? 1.3 : 0.3;
-      }
+    this.mining.pulse(from, to);
+  }
+  mineHit(
+    index,
+    from,
+    direction,
+    destroyed,
+    rocks,
+    { owner = true, pulse = true, collect = false } = {},
+  ) {
+    const surface = this.belt.surface(index, from, direction);
+    if (pulse) this.pulse(from, surface.point, owner);
+    this.mining.hit(surface, {
+      destroyed,
+      density: this.settings.particles,
+      collect,
+    });
+    const distance = surface.point.distanceTo(this.ship.position),
+      attenuation = Math.min(1, 100 / Math.max(1, distance));
+    if (owner) this.feel.kick((destroyed ? 0.46 : 0.09) * attenuation);
+    this.belt.last = -1;
+    return surface;
   }
   setQuality(q) {
     this.settings =
@@ -336,8 +273,8 @@ export class GalaxyRenderer {
     this.sun.shadow.camera.bottom = -150;
     this.sun.shadow.camera.updateProjectionMatrix();
     for (const group of this.belt.groups) {
-      group.mesh.castShadow = this.settings.shadows && group.lod === 0;
-      group.mesh.receiveShadow = this.settings.shadows && group.lod === 0;
+      group.mesh.castShadow = this.settings.shadows && group.lod <= 1;
+      group.mesh.receiveShadow = this.settings.shadows && group.lod <= 1;
     }
     this.scene.environmentIntensity = this.settings.reflections;
     this.library.planet.atmosphere.visible = this.settings.atmosphere;
@@ -458,24 +395,10 @@ export class GalaxyRenderer {
     this.planet.rotation.y = time * 0.004;
     this.planetSurface.material.uniforms.time.value = time;
     this.station.rotation.z = time * 0.025;
-    if (
-      time - this.lastRockUpdate > 1 / (this.quality === "low" ? 15 : 30) ||
-      this.beamLife > 0
-    ) {
+    if (time - this.lastRockUpdate > 1 / (this.quality === "low" ? 15 : 30)) {
       this.updateRocks(rocks, time);
       this.lastRockUpdate = time;
     }
-    this.beamLife -= dt;
-    if (this.beamLife <= 0) this.beam.visible = false;
-    for (let i = 0; i < this.particles.length; i++) {
-      const p = this.particles[i];
-      p.life -= dt;
-      if (p.life > 0) p.p.addScaledVector(p.v, dt);
-      this.particleData[i * 3] = p.life > 0 ? p.p.x : 0;
-      this.particleData[i * 3 + 1] = p.life > 0 ? p.p.y : -100000;
-      this.particleData[i * 3 + 2] = p.life > 0 ? p.p.z : 0;
-    }
-    this.particleGeometry.attributes.position.needsUpdate = true;
     this.stars.position.copy(this.ship.position);
     for (let i = 0; i < 128; i++) {
       const n = i * 3,
@@ -494,26 +417,12 @@ export class GalaxyRenderer {
     this.streaks.material.opacity =
       Math.min(0.4, speed / 250) * this.feel.intensity;
     this.streaks.geometry.attributes.position.needsUpdate = true;
-    for (const w of this.shockwaves) {
-      w.life -= dt;
-      w.mesh.visible = w.life > 0;
-      if (w.life > 0) {
-        w.mesh.lookAt(this.camera.position);
-        w.mesh.scale.setScalar(2 + (1 - w.life) * 22);
-        w.mesh.material.opacity = w.life * 0.5;
-      }
-    }
-    for (let i = 0; i < this.debrisPool.length; i++) {
-      const p = this.debrisPool[i];
-      p.life -= dt;
-      if (p.life > 0) p.p.addScaledVector(p.v, dt);
-      this.dummy.position.copy(p.p);
-      this.dummy.rotation.set(time + i, time * 0.8 + i, 0);
-      this.dummy.scale.setScalar(p.life > 0 ? Math.min(1, p.life) : 0);
-      this.dummy.updateMatrix();
-      this.debris.setMatrixAt(i, this.dummy.matrix);
-    }
-    this.debris.instanceMatrix.needsUpdate = true;
+    this.mining.update(
+      dt,
+      this.ship.position,
+      this.settings,
+      this.renderer.domElement.height,
+    );
     this.renderer.info.reset();
     this.fleet.draw(dt);
     this.post.render(this.scene, this.camera);

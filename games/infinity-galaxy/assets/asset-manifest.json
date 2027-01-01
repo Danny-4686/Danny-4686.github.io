@@ -15,18 +15,17 @@
     "rocks": {
       "source": "https://polyhaven.com",
       "assets": [
-        "moon_rock_01",
-        "moon_rock_04",
-        "moon_rock_06"
+        "boulder_01",
+        "rock_07",
+        "namaqualand_boulder_03"
       ],
-      "authors": [
-        "Greg Zaal",
-        "Rico Cilliers",
-        "Jenelle van Heerden",
-        "Dario Barresi (01 processing)"
-      ],
+      "authors": {
+        "boulder_01": "Rico Cilliers",
+        "rock_07": "Jenelle van Heerden",
+        "namaqualand_boulder_03": "Dario Barresi (photography), Jenelle van Heerden (modeling)"
+      },
       "license": "CC0-1.0",
-      "modifications": "Source glTF/bin/JPEG unchanged; lod-low/lod-far derived via Three.js SimplifyModifier, runtime bounds normalization."
+      "modifications": "Original JPEG maps unchanged. Source mesh normalized; UV-preserving spatial LODs, baked/repaired tangent frames, quantized gzip geometry, eight plane-cut pieces with mapped convex caps. Shader palette adaptation."
     },
     "astronomy": {
       "source": "https://www.solarsystemscope.com/textures/",
@@ -84,300 +83,244 @@
       "source": "https://tevy.dev/models/scifi-fighter/v1/lod2.glb"
     },
     {
-      "path": "moon_rock_01/lod-far.json",
-      "bytes": 27653,
-      "sha256": "4eae9d51b360dcd52a5110f8182c70bb208c3fbfac327555c0cc903fbafb5de4",
+      "path": "rocks/boulder_01/geometry.bin.gz",
+      "bytes": 3549761,
+      "sha256": "3bf96c570a7476b810df3a5e18b2bcd6bf973f26c4ba72cb1b9e7801bee71c37",
       "sourceGroup": "rocks",
-      "source": "https://polyhaven.com/a/moon_rock_01"
+      "source": "https://polyhaven.com/a/boulder_01"
     },
     {
-      "path": "moon_rock_01/moon_rock_01.bin",
-      "bytes": 448168,
-      "sha256": "c6671327046efd27ab1a97c4c716412f209a063184e65f0376e3be6583e8f52a",
+      "path": "rocks/boulder_01/geometry.json",
+      "bytes": 11988,
+      "sha256": "37ad90ca44c7a2b8f12a14a40ca71ae33d5340b7d1abecfbe8a305ff0f93b4b4",
       "sourceGroup": "rocks",
-      "source": "https://polyhaven.com/a/moon_rock_01"
+      "source": "https://polyhaven.com/a/boulder_01"
     },
     {
-      "path": "moon_rock_01/moon_rock_01_1k.gltf",
-      "bytes": 7088,
-      "sha256": "004cc353fa0c29572a9ba40535f3716c297466fdf2c650d36deaf9e27eed5ce7",
+      "path": "rocks/boulder_01/textures/boulder_01_arm_1k.jpg",
+      "bytes": 659386,
+      "sha256": "c57187c5746b6be913fa53846cb44ff78743e7ca5000f131c9627b99563c2b87",
       "sourceGroup": "rocks",
-      "source": "https://polyhaven.com/a/moon_rock_01"
-    },
-    {
-      "path": "moon_rock_01/moon_rock_01_2k.gltf",
-      "bytes": 7088,
-      "sha256": "d3cbe420cfb38d68aaf2c54433b734fb13a637ed1a8c6429137308483af12e04",
-      "sourceGroup": "rocks",
-      "source": "https://polyhaven.com/a/moon_rock_01"
-    },
-    {
-      "path": "moon_rock_01/textures/moon_rock_01_arm_1k.jpg",
-      "bytes": 330395,
-      "sha256": "168cbef24f61a6602068d634f858a297bfa7b3675a43be6230e0daf2e8953cf9",
-      "sourceGroup": "rocks",
+      "source": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/boulder_01/boulder_01_arm_1k.jpg",
       "dimensions": {
         "width": 1024,
         "height": 1024
-      },
-      "source": "https://polyhaven.com/a/moon_rock_01"
+      }
     },
     {
-      "path": "moon_rock_01/textures/moon_rock_01_arm_2k.jpg",
-      "bytes": 1129038,
-      "sha256": "52da39356a69a827ad2abf6634a029079659bb29647daa1feccd97f59a3e8fa6",
+      "path": "rocks/boulder_01/textures/boulder_01_arm_2k.jpg",
+      "bytes": 2273068,
+      "sha256": "ab52859dde519b4822111aa60916b6d21f8a6966c67b6cec44d1cd0775b8a86a",
       "sourceGroup": "rocks",
+      "source": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/boulder_01/boulder_01_arm_2k.jpg",
       "dimensions": {
         "width": 2048,
         "height": 2048
-      },
-      "source": "https://polyhaven.com/a/moon_rock_01"
+      }
     },
     {
-      "path": "moon_rock_01/textures/moon_rock_01_diff_1k.jpg",
-      "bytes": 276354,
-      "sha256": "1cdcb7dea183431326751abc03d30f89f1c51e99ce5b851401d51bd38f606c0b",
+      "path": "rocks/boulder_01/textures/boulder_01_diff_1k.jpg",
+      "bytes": 987467,
+      "sha256": "c38f0e918f6dc16b8d386ba3cdd89805c78320c119a1ceec85856f82b09a65b8",
       "sourceGroup": "rocks",
+      "source": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/boulder_01/boulder_01_diff_1k.jpg",
       "dimensions": {
         "width": 1024,
         "height": 1024
-      },
-      "source": "https://polyhaven.com/a/moon_rock_01"
+      }
     },
     {
-      "path": "moon_rock_01/textures/moon_rock_01_diff_2k.jpg",
-      "bytes": 928294,
-      "sha256": "9b2c7498bc62c00d8c8c4c8a52bcabbfbd6018464fdc6871af439513cf160c74",
+      "path": "rocks/boulder_01/textures/boulder_01_diff_2k.jpg",
+      "bytes": 3672483,
+      "sha256": "90bbaa17c1fe0254d2b0b6e5148264fa834953a72724d566f14af029eebe3ca3",
       "sourceGroup": "rocks",
+      "source": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/boulder_01/boulder_01_diff_2k.jpg",
       "dimensions": {
         "width": 2048,
         "height": 2048
-      },
-      "source": "https://polyhaven.com/a/moon_rock_01"
+      }
     },
     {
-      "path": "moon_rock_01/textures/moon_rock_01_nor_gl_1k.jpg",
-      "bytes": 645714,
-      "sha256": "0b58d5009e7b317698eaff224bcf01c912c11ffc52203a728940e5e46a7494e9",
+      "path": "rocks/boulder_01/textures/boulder_01_nor_gl_1k.jpg",
+      "bytes": 1183552,
+      "sha256": "0810cf6e89d89bb6eb065b4d2e2855288f5dcbd2c15c6e40ab90d462021b50aa",
       "sourceGroup": "rocks",
+      "source": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/boulder_01/boulder_01_nor_gl_1k.jpg",
       "dimensions": {
         "width": 1024,
         "height": 1024
-      },
-      "source": "https://polyhaven.com/a/moon_rock_01"
+      }
     },
     {
-      "path": "moon_rock_01/textures/moon_rock_01_nor_gl_2k.jpg",
-      "bytes": 2202559,
-      "sha256": "9aaedd37f18031a7717207947cb5a211f91db21fe769d977ca0c13919bd36405",
+      "path": "rocks/boulder_01/textures/boulder_01_nor_gl_2k.jpg",
+      "bytes": 4649207,
+      "sha256": "5174b318712ac7725cbcb55d422607f9c66d7f8d035c5412ab897b5939e2db6b",
       "sourceGroup": "rocks",
+      "source": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/boulder_01/boulder_01_nor_gl_2k.jpg",
       "dimensions": {
         "width": 2048,
         "height": 2048
-      },
-      "source": "https://polyhaven.com/a/moon_rock_01"
+      }
     },
     {
-      "path": "moon_rock_04/lod-far.json",
-      "bytes": 28008,
-      "sha256": "0d9a8cccfcd0b558aaa9767b897b80fa53460b389321694dbce712e721616f52",
+      "path": "rocks/namaqualand_boulder_03/geometry.bin.gz",
+      "bytes": 2851057,
+      "sha256": "3ef9a45cf6921e47f64d4ef5adc3e86390b3fa75df2b9af0b3add24702fd7101",
       "sourceGroup": "rocks",
-      "source": "https://polyhaven.com/a/moon_rock_04"
+      "source": "https://polyhaven.com/a/namaqualand_boulder_03"
     },
     {
-      "path": "moon_rock_04/lod-low.json",
-      "bytes": 106578,
-      "sha256": "6349f6cfa67cbd8912d4c08352b7508883787bc34a0300d1563bf031c196e5f6",
+      "path": "rocks/namaqualand_boulder_03/geometry.json",
+      "bytes": 12011,
+      "sha256": "441ffe66beca69d9bede3eb6435fffc6affd770b736aadf3374b0d97db90335c",
       "sourceGroup": "rocks",
-      "source": "https://polyhaven.com/a/moon_rock_04"
+      "source": "https://polyhaven.com/a/namaqualand_boulder_03"
     },
     {
-      "path": "moon_rock_04/moon_rock_04.bin",
-      "bytes": 175960,
-      "sha256": "561664fd5fcac47a00012f050af4e427c8357f156497189f063d67e38a64ce5e",
+      "path": "rocks/namaqualand_boulder_03/textures/namaqualand_boulder_03_arm_1k.jpg",
+      "bytes": 607318,
+      "sha256": "604806ac2a67d6ae97d7bdeea2a0c859eac2cc42a08af480abdec70fd0385cf5",
       "sourceGroup": "rocks",
-      "source": "https://polyhaven.com/a/moon_rock_04"
-    },
-    {
-      "path": "moon_rock_04/moon_rock_04_1k.gltf",
-      "bytes": 2786,
-      "sha256": "09f7f305fd3e3711a4d52712bdb2e935cfcf669c30965827f089b57d81930d0f",
-      "sourceGroup": "rocks",
-      "source": "https://polyhaven.com/a/moon_rock_04"
-    },
-    {
-      "path": "moon_rock_04/moon_rock_04_2k.gltf",
-      "bytes": 2786,
-      "sha256": "7c9db72523929130b50b32ab0c3b49cb145b761fa1d3315931d11e275931a553",
-      "sourceGroup": "rocks",
-      "source": "https://polyhaven.com/a/moon_rock_04"
-    },
-    {
-      "path": "moon_rock_04/textures/moon_rock_04_arm_1k.jpg",
-      "bytes": 361429,
-      "sha256": "9b0f994f4e0a8b815a6fa017a07ec4e7b4bb1dfa66fee9851a1fe11ec22f966b",
-      "sourceGroup": "rocks",
+      "source": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/namaqualand_boulder_03/namaqualand_boulder_03_arm_1k.jpg",
       "dimensions": {
         "width": 1024,
         "height": 1024
-      },
-      "source": "https://polyhaven.com/a/moon_rock_04"
+      }
     },
     {
-      "path": "moon_rock_04/textures/moon_rock_04_arm_2k.jpg",
-      "bytes": 1282281,
-      "sha256": "d3fe3b5ad38f5f1df48681149fb713f7b645139d9b07a8dd27dba5e5b2f738f4",
+      "path": "rocks/namaqualand_boulder_03/textures/namaqualand_boulder_03_arm_2k.jpg",
+      "bytes": 2441884,
+      "sha256": "24f443dd1c1da875a3653f0820d02e3140319fe199123765987d166ada3d1ddc",
       "sourceGroup": "rocks",
+      "source": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/namaqualand_boulder_03/namaqualand_boulder_03_arm_2k.jpg",
       "dimensions": {
         "width": 2048,
         "height": 2048
-      },
-      "source": "https://polyhaven.com/a/moon_rock_04"
+      }
     },
     {
-      "path": "moon_rock_04/textures/moon_rock_04_diff_1k.jpg",
-      "bytes": 325832,
-      "sha256": "4d94c93aa585555d7aedc579b7bdd160a38b5ee47ef96a1e6c20a9134aaee2ba",
+      "path": "rocks/namaqualand_boulder_03/textures/namaqualand_boulder_03_diff_1k.jpg",
+      "bytes": 867015,
+      "sha256": "cd1a44c22932eb18a5989474f60bdccd622a1fdb0854fd69899a32ab8efe3bd4",
       "sourceGroup": "rocks",
+      "source": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/namaqualand_boulder_03/namaqualand_boulder_03_diff_1k.jpg",
       "dimensions": {
         "width": 1024,
         "height": 1024
-      },
-      "source": "https://polyhaven.com/a/moon_rock_04"
+      }
     },
     {
-      "path": "moon_rock_04/textures/moon_rock_04_diff_2k.jpg",
-      "bytes": 1203236,
-      "sha256": "45d941c8602189a9cc29067ef60b2173e4d45bbf6798e13b2cfac7aaec3a9384",
+      "path": "rocks/namaqualand_boulder_03/textures/namaqualand_boulder_03_diff_2k.jpg",
+      "bytes": 3341422,
+      "sha256": "d7bfae01eed80a6318679f13a8be14253fa0f6338b93f6e2126946f86bea4f82",
       "sourceGroup": "rocks",
+      "source": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/namaqualand_boulder_03/namaqualand_boulder_03_diff_2k.jpg",
       "dimensions": {
         "width": 2048,
         "height": 2048
-      },
-      "source": "https://polyhaven.com/a/moon_rock_04"
+      }
     },
     {
-      "path": "moon_rock_04/textures/moon_rock_04_nor_gl_1k.jpg",
-      "bytes": 666275,
-      "sha256": "a62082b898900550d273a9af0207ed7bf3d1fcb2e742a21361216af5e2e86bf3",
+      "path": "rocks/namaqualand_boulder_03/textures/namaqualand_boulder_03_nor_gl_1k.jpg",
+      "bytes": 851531,
+      "sha256": "c4c1d34d5fe79fdda70ddf1dc52046f3bb6002576d75c9a4643403c0ecdc55f4",
       "sourceGroup": "rocks",
+      "source": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/namaqualand_boulder_03/namaqualand_boulder_03_nor_gl_1k.jpg",
       "dimensions": {
         "width": 1024,
         "height": 1024
-      },
-      "source": "https://polyhaven.com/a/moon_rock_04"
+      }
     },
     {
-      "path": "moon_rock_04/textures/moon_rock_04_nor_gl_2k.jpg",
-      "bytes": 2338571,
-      "sha256": "aa1d8f07a58a0c181d11c94ab9f217410eb75651e69972d9f0d47424dc90c565",
+      "path": "rocks/namaqualand_boulder_03/textures/namaqualand_boulder_03_nor_gl_2k.jpg",
+      "bytes": 2919390,
+      "sha256": "e83ccfe677a6c82aadd56d1e5138aa97823a23cde32573dd65dafb321fffeb33",
       "sourceGroup": "rocks",
+      "source": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/namaqualand_boulder_03/namaqualand_boulder_03_nor_gl_2k.jpg",
       "dimensions": {
         "width": 2048,
         "height": 2048
-      },
-      "source": "https://polyhaven.com/a/moon_rock_04"
+      }
     },
     {
-      "path": "moon_rock_06/lod-far.json",
-      "bytes": 27664,
-      "sha256": "b5dbbe46158d0775435130b2b02d485eac1c66c887ec4d7fc23c97ee7ac0823b",
+      "path": "rocks/rock_07/geometry.bin.gz",
+      "bytes": 1015418,
+      "sha256": "6a2bd4a332d5802966b86421298e33ac57d5c987bc4d085d5a1a9c7be1ac1ae8",
       "sourceGroup": "rocks",
-      "source": "https://polyhaven.com/a/moon_rock_06"
+      "source": "https://polyhaven.com/a/rock_07"
     },
     {
-      "path": "moon_rock_06/lod-low.json",
-      "bytes": 105567,
-      "sha256": "dbe411ee7721806e9c6bd085ff2b5547cc01decae4f06c15b88f5dfca34fb5d1",
+      "path": "rocks/rock_07/geometry.json",
+      "bytes": 11913,
+      "sha256": "dab047ae9e7f0c599adbe7f1f97725895e4781455448fdfa8f128100c221dfd6",
       "sourceGroup": "rocks",
-      "source": "https://polyhaven.com/a/moon_rock_06"
+      "source": "https://polyhaven.com/a/rock_07"
     },
     {
-      "path": "moon_rock_06/moon_rock_06.bin",
-      "bytes": 165072,
-      "sha256": "41885795c796e492cc8158fe8ada1ac2cf0d0b91cbcb9bf6f473b81cabfd7418",
+      "path": "rocks/rock_07/textures/rock_07_arm_1k.jpg",
+      "bytes": 309735,
+      "sha256": "1ed76e9a8542c76bdc6b7b018720ae1f52cd75d9f5ae719f613de3f5032cf4da",
       "sourceGroup": "rocks",
-      "source": "https://polyhaven.com/a/moon_rock_06"
-    },
-    {
-      "path": "moon_rock_06/moon_rock_06_1k.gltf",
-      "bytes": 2790,
-      "sha256": "8761f36dc8a800d326dcabb826a15b39d07aa8f3663ef4b591c79f8d2016e320",
-      "sourceGroup": "rocks",
-      "source": "https://polyhaven.com/a/moon_rock_06"
-    },
-    {
-      "path": "moon_rock_06/moon_rock_06_2k.gltf",
-      "bytes": 2790,
-      "sha256": "8d37d47bb8c10717c34f7567e07211ca32be982ab78657ebf5fb982222dfde5e",
-      "sourceGroup": "rocks",
-      "source": "https://polyhaven.com/a/moon_rock_06"
-    },
-    {
-      "path": "moon_rock_06/textures/moon_rock_06_arm_1k.jpg",
-      "bytes": 345311,
-      "sha256": "1955fd2613d0e2d0a7edffa6f5ce1d25eec8394f7ed484a3daaa46d3a29dc6f3",
-      "sourceGroup": "rocks",
+      "source": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/rock_07/rock_07_arm_1k.jpg",
       "dimensions": {
         "width": 1024,
         "height": 1024
-      },
-      "source": "https://polyhaven.com/a/moon_rock_06"
+      }
     },
     {
-      "path": "moon_rock_06/textures/moon_rock_06_arm_2k.jpg",
-      "bytes": 1212937,
-      "sha256": "243c39db629e377a6c1abbc0ae6597bbf59015039f5bf1501ab6f9a97f8ae5dd",
+      "path": "rocks/rock_07/textures/rock_07_arm_2k.jpg",
+      "bytes": 829879,
+      "sha256": "d083f995ad460c53f436b335493e66d08d911df67a3106293a62521f49131fa6",
       "sourceGroup": "rocks",
+      "source": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/rock_07/rock_07_arm_2k.jpg",
       "dimensions": {
         "width": 2048,
         "height": 2048
-      },
-      "source": "https://polyhaven.com/a/moon_rock_06"
+      }
     },
     {
-      "path": "moon_rock_06/textures/moon_rock_06_diff_1k.jpg",
-      "bytes": 339277,
-      "sha256": "2b70037d05ee05df98893d60adf4e63795a5e5922b4562ff03c3fb659e3b9498",
+      "path": "rocks/rock_07/textures/rock_07_diff_1k.jpg",
+      "bytes": 635452,
+      "sha256": "8ff1965aa1664cc4abcc0131c44ee2b97ab14d6e131d7a51429ff261eeb101c8",
       "sourceGroup": "rocks",
+      "source": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/rock_07/rock_07_diff_1k.jpg",
       "dimensions": {
         "width": 1024,
         "height": 1024
-      },
-      "source": "https://polyhaven.com/a/moon_rock_06"
+      }
     },
     {
-      "path": "moon_rock_06/textures/moon_rock_06_diff_2k.jpg",
-      "bytes": 1180411,
-      "sha256": "a47c20915aea0bd9c8baebed4a782d2cd9f88ad01f6c87acc72f4bd7741135f6",
+      "path": "rocks/rock_07/textures/rock_07_diff_2k.jpg",
+      "bytes": 2227207,
+      "sha256": "f83d8439faccbda1c74a37421ef9bada9719eff790db000d87ba34c21bce6f72",
       "sourceGroup": "rocks",
+      "source": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/rock_07/rock_07_diff_2k.jpg",
       "dimensions": {
         "width": 2048,
         "height": 2048
-      },
-      "source": "https://polyhaven.com/a/moon_rock_06"
+      }
     },
     {
-      "path": "moon_rock_06/textures/moon_rock_06_nor_gl_1k.jpg",
-      "bytes": 628363,
-      "sha256": "bc5c052a09b6a79a897a5d0021fe478be19170c76802aa0b315d3dbba8a10f73",
+      "path": "rocks/rock_07/textures/rock_07_nor_gl_1k.jpg",
+      "bytes": 766986,
+      "sha256": "57cb2210951aeb376164fce5f7c65f03e5599def04873b56cad0f173c275d78d",
       "sourceGroup": "rocks",
+      "source": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/rock_07/rock_07_nor_gl_1k.jpg",
       "dimensions": {
         "width": 1024,
         "height": 1024
-      },
-      "source": "https://polyhaven.com/a/moon_rock_06"
+      }
     },
     {
-      "path": "moon_rock_06/textures/moon_rock_06_nor_gl_2k.jpg",
-      "bytes": 2236377,
-      "sha256": "018196a7219ed325e5542ea4023ee9dad8ac20d551e911670efabaccb781d42d",
+      "path": "rocks/rock_07/textures/rock_07_nor_gl_2k.jpg",
+      "bytes": 2781907,
+      "sha256": "9d5c4dc97891ceb04861ae1194caad64b99b0b486e59572d84537e4e0df4183f",
       "sourceGroup": "rocks",
+      "source": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/rock_07/rock_07_nor_gl_2k.jpg",
       "dimensions": {
         "width": 2048,
         "height": 2048
-      },
-      "source": "https://polyhaven.com/a/moon_rock_06"
+      }
     },
     {
       "path": "sky-milky-way-8k.jpg",

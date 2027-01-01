@@ -1,7 +1,8 @@
 import * as T from "./vendor/three.module.min.js";
+import { rockMaterial } from "./rock-library.js";
 
 // Scenic outer belt stays beyond the bounded 2,800 m playable sector.
-// Static matrices, three draw calls, and scan-derived 151–181 triangle meshes.
+// Static matrices, three draw calls, and scan-derived 110–162 triangle meshes.
 export class DistantBelt {
   constructor(scene, library) {
     this.meshes = [];
@@ -12,7 +13,7 @@ export class DistantBelt {
       color = new T.Color();
     for (let family = 0; family < 3; family++) {
       const rock = library.rocks[family],
-        material = rock.material.clone();
+        material = rockMaterial(rock.material);
       material.roughness = 1;
       const mesh = new T.InstancedMesh(rock.far, material, 600);
       for (let i = 0; i < 600; i++) {
