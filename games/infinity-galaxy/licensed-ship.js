@@ -3,25 +3,26 @@ export function createPlayerShip(library) {
   const group = new T.Group(),
     lod = new T.LOD();
   lod.addLevel(library.shipHigh, 0);
-  lod.addLevel(library.shipLow, 160);
+  lod.addLevel(library.shipLow, 160, 0.15);
   group.add(lod);
   const exhaust = [],
     engines = [],
     mounts = [];
-  const gunmetal = new T.MeshStandardMaterial({
-    color: 0x434b4f,
-    metalness: 0.75,
-    roughness: 0.38,
-  });
   for (const side of [-1, 1]) {
     const mount = new T.Group();
-    mount.position.set(side * 1.1, -0.3, -4.7);
+    mount.position.copy(library.shipHigh.userData.mounts[side === -1 ? 0 : 1]);
     group.add(mount);
     const barrel = new T.Mesh(
-      new T.CylinderGeometry(0.075, 0.13, 1.2, 12),
-      gunmetal,
+      new T.CylinderGeometry(0.07, 0.12, 1.35, 12),
+      new T.MeshStandardMaterial({
+        color: 0x343b40,
+        metalness: 0.7,
+        roughness: 0.38,
+      }),
     );
     barrel.rotation.x = Math.PI / 2;
+    barrel.position.z = 0.675;
+    barrel.castShadow = true;
     mount.add(barrel);
     mounts.push(mount);
     const plume = new T.Mesh(

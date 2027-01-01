@@ -1,12 +1,12 @@
 import * as T from "./vendor/three.module.min.js";
 import { ROCK_COUNT } from "./config.js";
 import { environment, dustSprite } from "./textures.js";
-import { createPlayerShip } from "./licensed-ship.js";
-import { loadLibrary } from "./asset-library.js";
+import { createPlayerShip } from "./licensed-ship.js?v=0.3.1";
+import { loadLibrary } from "./asset-library.js?v=0.3.1";
 import { AsteroidBelt } from "./asteroid-belt.js";
 import { DistantBelt } from "./distant-belt.js";
 import { graphicsPreset } from "./graphics.js";
-import { RemoteFleet } from "./remote-fleet.js";
+import { RemoteFleet } from "./remote-fleet.js?v=0.3.1";
 import { FlightFeel } from "./flight-feel.js";
 import { PostProcessing } from "./postprocessing.js";
 export { T };
@@ -344,15 +344,6 @@ export class GalaxyRenderer {
     this.ship.userData.lod.autoUpdate = q !== "low";
     this.ship.userData.lod.levels[0].object.visible = q !== "low";
     this.ship.userData.lod.levels[1].object.visible = q === "low";
-    this.ship.traverse((o) => {
-      if (o.material?.isMeshPhysicalMaterial) {
-        const a = q === "low" ? 0 : 0.6;
-        if (o.material.anisotropy !== a) {
-          o.material.anisotropy = a;
-          o.material.needsUpdate = true;
-        }
-      }
-    });
     this.ship.userData.engines.forEach((e) => (e.visible = q !== "low"));
     this.resize();
   }

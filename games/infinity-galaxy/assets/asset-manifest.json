@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "sources": {
     "spacecraft": {
-      "source": "https://tevy.dev/models/scifi-dropship",
+      "source": "https://tevy.dev/models/scifi-fighter",
       "version": "v1",
       "author": "tevy.dev",
       "license": "CC0-1.0",
@@ -10,7 +10,7 @@
         "lod0.glb",
         "lod2.glb"
       ],
-      "modifications": "Source bytes unchanged; runtime scale/orientation/material adaptation and added effects."
+      "modifications": "Source GLB bytes unchanged; shared high/low runtime scale/orientation frame, retracted gear, isotropic canopy, original mining mounts and engine effects."
     },
     "rocks": {
       "source": "https://polyhaven.com",
@@ -68,6 +68,20 @@
         "height": 1024
       },
       "source": "https://www.solarsystemscope.com/textures/download/2k_earth_nightmap.jpg"
+    },
+    {
+      "path": "interceptor-high.glb",
+      "bytes": 2086156,
+      "sha256": "6dd4c1f6ffa3292e37ca56c0bfd8cfb22ca35c4bd49de850ad3566c275fe1693",
+      "sourceGroup": "spacecraft",
+      "source": "https://tevy.dev/models/scifi-fighter/v1/lod0.glb"
+    },
+    {
+      "path": "interceptor-low.glb",
+      "bytes": 252724,
+      "sha256": "48150434500084f978e23e22ea9fb1ff21166b62a94b015f2470fefebd6d4f69",
+      "sourceGroup": "spacecraft",
+      "source": "https://tevy.dev/models/scifi-fighter/v1/lod2.glb"
     },
     {
       "path": "moon_rock_01/lod-far.json",
@@ -364,20 +378,6 @@
         "height": 2048
       },
       "source": "https://polyhaven.com/a/moon_rock_06"
-    },
-    {
-      "path": "scout-high.glb",
-      "bytes": 2398312,
-      "sha256": "a2bffbd0d5e5262cc7e4ea827ab3684fc22c6dca4836ecdd1c24e89c8a95c8bc",
-      "sourceGroup": "spacecraft",
-      "source": "https://tevy.dev/models/scifi-dropship/v1/lod0.glb"
-    },
-    {
-      "path": "scout-low.glb",
-      "bytes": 287504,
-      "sha256": "49dc2baad8f6aa0345bab45e1b0c9121dc7bc9fa3e09dfc2754068fd3272d0f4",
-      "sourceGroup": "spacecraft",
-      "source": "https://tevy.dev/models/scifi-dropship/v1/lod2.glb"
     },
     {
       "path": "sky-milky-way-8k.jpg",

@@ -1,4 +1,4 @@
-# Infinity Galaxy v0.3
+# Infinity Galaxy v0.3.1
 
 Browser space flight and cooperative mining at `/games/infinity-galaxy/`. Blood 0.0.29 remains the actual flight, collision, mining and purchase simulation. Three.js 0.180.0 renders the scene through WebGL2. All game models, textures, decoders and WASM are served from this repository.
 
@@ -10,7 +10,7 @@ The flight menu offers **Fly together with CloudLab**. Sign into the existing Cl
 
 ## Visual direction and assets
 
-The primitive hull and distorted-sphere asteroid were replaced. The CC0 tevy.dev Sci-Fi Dropship includes mechanical geometry, mapped panel details, metallic/roughness/occlusion/normal maps, and compressed KTX2 textures. The primary model has 30,914 triangles with 2K maps; the 4,916 triangle LOD uses 512px maps. Runtime changes orient/scale it, restrain emission, simplify canopy transmission, and add mining mounts and correctly located engine plumes.
+The primitive hull and distorted-sphere asteroid were replaced. The CC0 tevy.dev Sci-Fi Interceptor includes mechanical geometry, mapped panel details, metallic/roughness/occlusion/normal maps, and compressed KTX2 textures. The primary model has 21,730 triangles with 2K maps; the 2,832 triangle LOD uses 512px maps. Runtime changes orient/scale both LODs in one shared frame, retract landing gear, restrain emission, use stable isotropic cockpit glass, and add mining mounts and correctly located engine plumes. The previous transport was replaced after a reproducible black triangular canopy artifact: forcing material anisotropy onto glass without a valid directional tangent/UV field caused the defect. Graphics presets no longer force this material feature. The new asset has separate high/low models with LOD hysteresis; peer instancing respects hidden parts.
 
 Three CC0 Poly Haven scanned lunar-rock families use mapped regolith and different geometry. Their source LODs or derived simplified meshes feed distance buckets and spatial cells. Stone, iron-rich and frosted material variants have restrained color differences. 700 rocks participate in gameplay; up to 1,800 static distant rocks provide depth beyond the playable boundary. Those distant rocks are scenery, outside the mining area. They use 151–181 triangle derived meshes in three instanced draws.
 
@@ -65,6 +65,8 @@ Commit rebuilt `simulation.wasm`: Pages serves tracked static files. The PR's Si
 For browser smoke testing, install Playwright 1.56.1 separately, serve port 8765, set `PLAYWRIGHT_MODULE` to the installed module path and run `node games/infinity-galaxy/tests/browser-smoke.cjs`. The script uses installed Windows Chrome and mocks public account requests. Custom graphics settings persist with bounded validation. Run `node games/infinity-galaxy/tests/co-op-browser.mjs` from the repository root after building the Worker bundle, with the same PLAYWRIGHT_MODULE and SCREENSHOT_DIR variables. Separate two-browser testing connects to the actual local Durable Object runtime and verifies cooperative mining and account restoration; only authentication uses test fixtures. Those tests do not certify production login, Safari, Firefox, physical mobile controls or gamepads.
 
 Hardware measurement in headless Chrome on an NVIDIA RTX 3060 (ANGLE/D3D11), **1920×1080, High, 2K rock maps / 8K sky**, after warmup: idle 239.7 FPS average; continuous boost/mining through the cleared launch corridor 239.9 FPS average, 4.3 ms p95, 4.3 ms p99 and 8.2 ms maximum frame interval across ten seconds. The boost capture reached 93 m/s. A separate collision-heavy boost sample averaged 229.6 FPS, with one 29.2 ms maximum interval. These samples exceed the 60 FPS average target on this machine; they do not certify other hardware, browsers, thermal conditions, long sessions or a full 16-player room. The earlier forced SwiftShader pass ran around 2–3 FPS and is not a hardware benchmark. Set SOFTWARE_WEBGL=1 to repeat that fallback smoke path. The overlay reports elapsed frame time, draw calls, triangles and WASM memory.
+
+The ship-specific regression can be repeated with `node games/infinity-galaxy/tests/ship-render.cjs` using the same Playwright and screenshot variables. It loads the actual compressed GLBs and renders 15 quality/attitude combinations, checks isotropic cockpit materials, a shared LOD frame, exactly one active LOD and visibility-aware peer parts, and retains high/low 1080p captures. The comparison that isolated the original artifact used the same pose with material anisotropy enabled versus disabled; disabling shadows alone did not remove it.
 
 ## Deployment
 
