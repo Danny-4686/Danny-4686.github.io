@@ -15,7 +15,7 @@ node scripts/validate-site.mjs
 node scripts/validate-journal.mjs
 ```
 
-`BLOOD_BIN`, `BLOOD_CC`, `BLOOD_WASM_LD` can select workspace-local executables. Blood's own cache must be writable. Blood check/lint, VM tests and a freestanding cdylib build run in build.mjs. The PR workflow downloads and verifies the pinned compiler, builds and tests; it never publishes. Its Linux execution still needs confirmation on GitHub. GitHub Pages continues serving the existing main branch and tracked static WASM. Merge only after approval, with a rebuilt WASM artifact.
+`BLOOD_BIN`, `BLOOD_CC`, `BLOOD_WASM_LD` can select workspace-local executables. Blood's own cache must be writable. Blood check/lint, VM tests and a freestanding cdylib build run in build.mjs. The PR workflow downloads and verifies the pinned compiler, builds and tests; it never publishes. Linux compilation and all simulation tests also passed in GitHub Actions (run 53065914129). GitHub Pages continues serving the existing main branch and tracked static WASM. Merge only after approval, with a rebuilt WASM artifact.
 
 ## Play
 
@@ -69,3 +69,4 @@ All 65 existing backend tests pass, plus site, journal, project, Fresh Abyss, ce
 ## Provenance
 
 Spaceship, field, planet/nebula shaders, station and cover.svg are original programmatic work in this change. No protected music, third-party models or textures are included. Renderer dependency: Three.js **0.180.0**, installed from npm and vendored from its distribution (`three.module.min.js`, `three.core.min.js`), MIT license in vendor/THREE-LICENSE.txt. Browser automation used Playwright 1.56.1 and the installed Chrome. Blood is MIT; compiler executables are development tools and are not shipped with the website.
+
