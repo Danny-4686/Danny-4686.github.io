@@ -1,9 +1,9 @@
 import { Simulation } from "./simulation.js";
-import { GalaxyRenderer, T } from "./renderer.js?v=0.3.1";
+import { GalaxyRenderer, T } from "./renderer.js?v=0.4.0";
 import { Input } from "./input.js";
 import { load, save } from "./persistence.js";
 import { UPGRADES, price, capacity, format, field } from "./config.js";
-import { FlightAudio } from "./audio.js";
+import { FlightAudio } from "./audio.js?v=0.4.0";
 import { OnlineSession } from "./online.js";
 import { customGraphics } from "./graphics.js";
 const audio = new FlightAudio();
@@ -20,7 +20,9 @@ let sim,
   toastUntil = 0,
   frames = 0,
   frameSum = 0,
-  fps = 0;
+  fps = 0,
+  targetUntil = 0,
+  lastRewardBalance = null;
 let online = null,
   lastNetwork = 0;
 const orientation = new T.Quaternion(),
@@ -69,6 +71,30 @@ for (const el of document.querySelectorAll("[data-graphics]"))
 function toast(text) {
   $("toast").textContent = text;
   toastUntil = time + 3;
+}
+function miningTarget(index, destroyed) {
+  const b = index * 8,
+    ratio = Math.max(0, sim.rocks[b + 4] / sim.rocks[b + 7]);
+  targetUntil = time + 1.3;
+  $("target").textContent = destroyed
+    ? "FRACTURE / ORE RECOVERED"
+    : `MINING / ${Math.round(ratio * 100)}% INTEGRITY`;
+  $("miningIntegrity").hidden = destroyed;
+  $("miningIntegrity").value = ratio;
+}
+function rewardFeedback(amount, shared = false) {
+  if (view.feel.intensity > 0)
+    $("coins").animate(
+      [
+        { transform: "scale(1)", color: "#fff" },
+        { transform: "scale(1.13)", color: "#e9ce91" },
+        { transform: "scale(1)", color: "#fff" },
+      ],
+      { duration: 260 },
+    );
+  toast(
+    `+${format(amount)} coins · ${shared ? "Shared yield" : "Magnetic collection"}`,
+  );
 }
 function persist() {
   if (online?.mode === "online") {
@@ -189,6 +215,7 @@ $("connectOnline").onclick = async () => {
     sim.state.set(load());
     sim.rocks.set(field());
     view.fleet.update([]);
+    view.mining.reset();
     $("onlineStatus").textContent = e.message;
   } finally {
     $("connectOnline").disabled = false;
@@ -200,6 +227,7 @@ $("leaveOnline").onclick = () => {
   sim.rocks.set(field());
   orientation.identity();
   view.fleet.update([]);
+  view.mining.reset();
   $("leaveOnline").hidden = true;
   $("connectOnline").hidden = false;
   renderShop();
@@ -281,8 +309,12 @@ function hud() {
   $("drive").textContent =
     s[6] < 15 ? "LOW FUEL / REQUEST TOW IN SERVICES" : "VECTOR DRIVE / SCOUT";
   if (time > toastUntil) $("toast").textContent = "";
+  if (time > targetUntil) {
+    $("miningIntegrity").hidden = true;
+    $("target").textContent = "PULSE LASER / RANGE 260 m";
+  }
   $("performance").textContent =
-    `${fps > 0 ? `${fps.toFixed(0)} FPS · ${(1000 / fps).toFixed(1)} ms` : "Sampling frame times…"}\n${view.renderer.info.render.calls} draw calls · ${view.renderer.info.render.triangles.toLocaleString()} triangles\n700 mineable + 1,800 distant asteroids · 180 sparks · 48 debris slots\nBloom: ${view.post.enabled && view.post.supported ? "HDR" : "off"} · Motion: ${view.feel.intensity.toFixed(1)}\nMemory: ${Math.round(sim.e.memory.buffer.byteLength / 1024)} KiB WASM\nNetwork: ${online?.mode === "online" ? (online.ready ? "CloudLab co-op / " + view.fleet.peers.size + " nearby peers" : "disconnected") : "local solo"}`;
+    `${fps > 0 ? `${fps.toFixed(0)} FPS · ${(1000 / fps).toFixed(1)} ms` : "Sampling frame times…"}\n${view.renderer.info.render.calls} draw calls · ${view.renderer.info.render.triangles.toLocaleString()} triangles\n700 mineable + 1,800 distant asteroids · ${view.mining.stats.chunks} fragments · ${view.mining.stats.dust} dust\nBloom: ${view.post.enabled && view.post.supported ? "HDR" : "off"} · Motion: ${view.feel.intensity.toFixed(1)}\nMemory: ${Math.round(sim.e.memory.buffer.byteLength / 1024)} KiB WASM\nNetwork: ${online?.mode === "online" ? (online.ready ? "CloudLab co-op / " + view.fleet.peers.size + " nearby peers" : "disconnected") : "local solo"}`;
   radar();
 }
 function frame(now) {
@@ -333,41 +365,40 @@ function frame(now) {
       sim.step(direction, Math.min(1, strength), controls.boost, h);
       accumulator -= h;
     }
-    if (controls.fire && time - shotTime > 0.18 && online?.mode !== "online") {
+    if (controls.fire && time - shotTime > 0.18) {
       shotTime = time;
       forward.set(0, 0, -1).applyQuaternion(orientation);
-      const index = sim.mine(forward),
-        s = sim.state;
-      from.set(s[0], s[1], s[2]);
-      to.copy(forward).multiplyScalar(240).add(from);
-      let destroyed = false;
-      if (index >= 0) {
-        const b = index * 8,
-          a = sim.rocks;
-        to.set(a[b], a[b + 1], a[b + 2]);
-        const contact = view.belt.contact(index, from, forward);
-        if (contact) to.copy(contact);
-        else {
-          const projection = to.clone().sub(from).dot(forward),
-            miss = to.distanceToSquared(from) - projection * projection;
-          to.copy(forward)
-            .multiplyScalar(
-              Math.max(
-                0,
-                projection - Math.sqrt(Math.max(0, a[b + 3] ** 2 - miss)),
-              ),
-            )
-            .add(from);
+      const state = sim.state;
+      from.set(state[0], state[1], state[2]);
+      if (online?.mode === "online") {
+        const index = view.belt.target(from, forward);
+        to.copy(forward).multiplyScalar(260).add(from);
+        if (index >= 0) to.copy(view.belt.surface(index, from, forward).point);
+        view.pulse(from, to, true);
+        audio.pulse();
+      } else {
+        const index = sim.mine(forward);
+        if (index >= 0) {
+          const destroyed = sim.rocks[index * 8 + 4] <= 0,
+            surface = view.mineHit(index, from, forward, destroyed, sim.rocks, {
+              owner: true,
+              pulse: true,
+              collect: destroyed,
+            });
+          miningTarget(index, destroyed);
+          audio.pulse();
+          audio.impact(
+            destroyed,
+            surface.radius,
+            from.distanceTo(surface.point),
+          );
+          if (destroyed) rewardFeedback(sim.rocks[index * 8 + 5]);
+        } else {
+          to.copy(forward).multiplyScalar(260).add(from);
+          view.pulse(from, to, true);
+          audio.pulse();
         }
-        destroyed = a[b + 4] <= 0;
-        $("target").textContent = destroyed
-          ? "RESOURCE COLLECTED"
-          : `ASTEROID / ${Math.max(0, Math.ceil(a[b + 4]))} HULL`;
-        if (destroyed)
-          toast(`+${format(a[b + 5])} coins · Magnetic collection`);
-      } else $("target").textContent = "PULSE LASER / RANGE 260 m";
-      view.shot(from, to, destroyed);
-      audio.shot(destroyed);
+      }
     }
     const s = sim.state;
     if (
@@ -408,16 +439,68 @@ async function boot() {
       (msg) => {
         view.fleet.update(msg.players || []);
         view.belt.last = -1;
-        if (msg.type === "welcome") orientation.fromArray(msg.q);
+        if (msg.type === "welcome") {
+          orientation.fromArray(msg.q);
+          view.mining.reset();
+          lastRewardBalance = msg.state[9];
+        }
         if (msg.action === "recover") orientation.identity();
+        const reward =
+          lastRewardBalance === null
+            ? 0
+            : Math.max(0, msg.state[9] - lastRewardBalance);
+        lastRewardBalance = msg.state[9];
+        if (reward > 0) rewardFeedback(reward, true);
         for (const event of msg.events || []) {
-          const a = sim.rocks,
-            b = event.index * 8;
-          if (b < 0 || b >= a.length) continue;
+          if (
+            !Number.isInteger(event.index) ||
+            event.index < 0 ||
+            event.index >= 700
+          )
+            continue;
+          if (
+            !view.mining.acceptEvent(
+              `${msg.tick}:${event.by}:${event.index}:${event.destroyed}`,
+            )
+          )
+            continue;
+          const own = event.by === online.id;
           from.set(...event.from);
-          to.set(a[b], a[b + 1], a[b + 2]);
-          view.shot(from, to, event.destroyed, event.by === online.id);
-          if (event.by === online.id) audio.shot(event.destroyed);
+          if (own)
+            forward.set(0, 0, -1).applyQuaternion(new T.Quaternion(...msg.q));
+          else {
+            const peer = view.fleet.peers.get(event.by);
+            if (peer?.targetQ)
+              forward.set(0, 0, -1).applyQuaternion(peer.targetQ);
+            else
+              forward
+                .set(
+                  sim.rocks[event.index * 8],
+                  sim.rocks[event.index * 8 + 1],
+                  sim.rocks[event.index * 8 + 2],
+                )
+                .sub(from)
+                .normalize();
+          }
+          const surface = view.mineHit(
+            event.index,
+            from,
+            forward,
+            event.destroyed,
+            sim.rocks,
+            { owner: own, pulse: !own, collect: own || reward > 0 },
+          );
+          if (own) miningTarget(event.index, event.destroyed);
+          const listener = new T.Vector3(
+            sim.state[0],
+            sim.state[1],
+            sim.state[2],
+          );
+          audio.impact(
+            event.destroyed,
+            surface.radius,
+            listener.distanceTo(surface.point),
+          );
         }
         const key = [
           msg.state[9],
@@ -476,6 +559,8 @@ async function boot() {
       if (el.type === "checkbox") el.checked = value;
       else el.value = String(value);
     }
+    $("bootStatus").textContent = "Preparing mining shaders…";
+    await view.warmup();
     $("launch").disabled = false;
     $("launch").textContent = "Launch into Haven →";
     $("bootStatus").textContent = "Flight systems ready";

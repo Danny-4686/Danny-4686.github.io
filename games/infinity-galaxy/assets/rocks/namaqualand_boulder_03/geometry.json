@@ -1,0 +1,576 @@
+{
+  "schema": 2,
+  "id": "namaqualand_boulder_03",
+  "license": "CC0-1.0",
+  "source": "https://polyhaven.com/a/namaqualand_boulder_03",
+  "sourceSha256": "d24151021ed310fe3207f1b5964bff22b583e77d2617427a88b5dcbc0447a475",
+  "normalization": {
+    "center": [
+      0.14873766899108887,
+      0.7218931019306183,
+      0.14312231540679932
+    ],
+    "scale": 0.6019375141317626
+  },
+  "derivation": "UV-preserving spatial clustering; three-plane cuts with convex interior caps. Cut-face approximation, not Voronoi fracture.",
+  "levels": [
+    {
+      "vertices": 33166,
+      "indices": 194478,
+      "groups": [],
+      "position": {
+        "offset": 0,
+        "length": 99498,
+        "type": "i16",
+        "normalized": true
+      },
+      "normal": {
+        "offset": 198996,
+        "length": 99498,
+        "type": "i16",
+        "normalized": true
+      },
+      "tangent": {
+        "offset": 397992,
+        "length": 132664,
+        "type": "i16",
+        "normalized": true
+      },
+      "uv": {
+        "offset": 663320,
+        "length": 66332,
+        "type": "f32",
+        "normalized": false
+      },
+      "index": {
+        "offset": 928648,
+        "length": 194478,
+        "type": "u16",
+        "normalized": false
+      }
+    },
+    {
+      "vertices": 29300,
+      "indices": 65454,
+      "groups": [],
+      "position": {
+        "offset": 1317604,
+        "length": 87900,
+        "type": "i16",
+        "normalized": true
+      },
+      "normal": {
+        "offset": 1493404,
+        "length": 87900,
+        "type": "i16",
+        "normalized": true
+      },
+      "tangent": {
+        "offset": 1669204,
+        "length": 117200,
+        "type": "i16",
+        "normalized": true
+      },
+      "uv": {
+        "offset": 1903604,
+        "length": 58600,
+        "type": "f32",
+        "normalized": false
+      },
+      "index": {
+        "offset": 2138004,
+        "length": 65454,
+        "type": "u16",
+        "normalized": false
+      }
+    },
+    {
+      "vertices": 6615,
+      "indices": 9816,
+      "groups": [],
+      "position": {
+        "offset": 2268912,
+        "length": 19845,
+        "type": "i16",
+        "normalized": true
+      },
+      "normal": {
+        "offset": 2308602,
+        "length": 19845,
+        "type": "i16",
+        "normalized": true
+      },
+      "tangent": {
+        "offset": 2348292,
+        "length": 26460,
+        "type": "i16",
+        "normalized": true
+      },
+      "uv": {
+        "offset": 2401212,
+        "length": 13230,
+        "type": "f32",
+        "normalized": false
+      },
+      "index": {
+        "offset": 2454132,
+        "length": 9816,
+        "type": "u16",
+        "normalized": false
+      }
+    },
+    {
+      "vertices": 325,
+      "indices": 438,
+      "groups": [],
+      "position": {
+        "offset": 2473764,
+        "length": 975,
+        "type": "i16",
+        "normalized": true
+      },
+      "normal": {
+        "offset": 2475714,
+        "length": 975,
+        "type": "i16",
+        "normalized": true
+      },
+      "tangent": {
+        "offset": 2477664,
+        "length": 1300,
+        "type": "i16",
+        "normalized": true
+      },
+      "uv": {
+        "offset": 2480264,
+        "length": 650,
+        "type": "f32",
+        "normalized": false
+      },
+      "index": {
+        "offset": 2482864,
+        "length": 438,
+        "type": "u16",
+        "normalized": false
+      }
+    }
+  ],
+  "fragments": [
+    {
+      "vertices": 4203,
+      "indices": 8895,
+      "groups": [
+        {
+          "start": 0,
+          "count": 8697,
+          "materialIndex": 0
+        },
+        {
+          "start": 8697,
+          "count": 198,
+          "materialIndex": 1
+        }
+      ],
+      "position": {
+        "offset": 2483740,
+        "length": 12609,
+        "type": "i16",
+        "normalized": true
+      },
+      "normal": {
+        "offset": 2508958,
+        "length": 12609,
+        "type": "i16",
+        "normalized": true
+      },
+      "tangent": {
+        "offset": 2534176,
+        "length": 16812,
+        "type": "i16",
+        "normalized": true
+      },
+      "uv": {
+        "offset": 2567800,
+        "length": 8406,
+        "type": "f32",
+        "normalized": false
+      },
+      "index": {
+        "offset": 2601424,
+        "length": 8895,
+        "type": "u16",
+        "normalized": false
+      },
+      "origin": [
+        0.27609386295080185,
+        0.11947993189096451,
+        0.38806017860770226
+      ],
+      "surfaceTriangles": 2899
+    },
+    {
+      "vertices": 2987,
+      "indices": 6168,
+      "groups": [
+        {
+          "start": 0,
+          "count": 5922,
+          "materialIndex": 0
+        },
+        {
+          "start": 5922,
+          "count": 246,
+          "materialIndex": 1
+        }
+      ],
+      "position": {
+        "offset": 2619214,
+        "length": 8961,
+        "type": "i16",
+        "normalized": true
+      },
+      "normal": {
+        "offset": 2637136,
+        "length": 8961,
+        "type": "i16",
+        "normalized": true
+      },
+      "tangent": {
+        "offset": 2655058,
+        "length": 11948,
+        "type": "i16",
+        "normalized": true
+      },
+      "uv": {
+        "offset": 2678956,
+        "length": 5974,
+        "type": "f32",
+        "normalized": false
+      },
+      "index": {
+        "offset": 2702852,
+        "length": 6168,
+        "type": "u16",
+        "normalized": false
+      },
+      "origin": [
+        0.306660670787096,
+        0.19099643174558878,
+        -0.40253922156989574
+      ],
+      "surfaceTriangles": 1974
+    },
+    {
+      "vertices": 5730,
+      "indices": 12516,
+      "groups": [
+        {
+          "start": 0,
+          "count": 12309,
+          "materialIndex": 0
+        },
+        {
+          "start": 12309,
+          "count": 207,
+          "materialIndex": 1
+        }
+      ],
+      "position": {
+        "offset": 2715188,
+        "length": 17190,
+        "type": "i16",
+        "normalized": true
+      },
+      "normal": {
+        "offset": 2749568,
+        "length": 17190,
+        "type": "i16",
+        "normalized": true
+      },
+      "tangent": {
+        "offset": 2783948,
+        "length": 22920,
+        "type": "i16",
+        "normalized": true
+      },
+      "uv": {
+        "offset": 2829788,
+        "length": 11460,
+        "type": "f32",
+        "normalized": false
+      },
+      "index": {
+        "offset": 2875628,
+        "length": 12516,
+        "type": "u16",
+        "normalized": false
+      },
+      "origin": [
+        0.31668171286582947,
+        -0.15486016869544983,
+        0.3962732180953026
+      ],
+      "surfaceTriangles": 4103
+    },
+    {
+      "vertices": 4228,
+      "indices": 9375,
+      "groups": [
+        {
+          "start": 0,
+          "count": 9093,
+          "materialIndex": 0
+        },
+        {
+          "start": 9093,
+          "count": 282,
+          "materialIndex": 1
+        }
+      ],
+      "position": {
+        "offset": 2900660,
+        "length": 12684,
+        "type": "i16",
+        "normalized": true
+      },
+      "normal": {
+        "offset": 2926028,
+        "length": 12684,
+        "type": "i16",
+        "normalized": true
+      },
+      "tangent": {
+        "offset": 2951396,
+        "length": 16912,
+        "type": "i16",
+        "normalized": true
+      },
+      "uv": {
+        "offset": 2985220,
+        "length": 8456,
+        "type": "f32",
+        "normalized": false
+      },
+      "index": {
+        "offset": 3019044,
+        "length": 9375,
+        "type": "u16",
+        "normalized": false
+      },
+      "origin": [
+        0.34101012628525496,
+        -0.11275417357683182,
+        -0.4339771035593003
+      ],
+      "surfaceTriangles": 3031
+    },
+    {
+      "vertices": 3601,
+      "indices": 8571,
+      "groups": [
+        {
+          "start": 0,
+          "count": 8355,
+          "materialIndex": 0
+        },
+        {
+          "start": 8355,
+          "count": 216,
+          "materialIndex": 1
+        }
+      ],
+      "position": {
+        "offset": 3037794,
+        "length": 10803,
+        "type": "i16",
+        "normalized": true
+      },
+      "normal": {
+        "offset": 3059400,
+        "length": 10803,
+        "type": "i16",
+        "normalized": true
+      },
+      "tangent": {
+        "offset": 3081006,
+        "length": 14404,
+        "type": "i16",
+        "normalized": true
+      },
+      "uv": {
+        "offset": 3109816,
+        "length": 7202,
+        "type": "f32",
+        "normalized": false
+      },
+      "index": {
+        "offset": 3138624,
+        "length": 8571,
+        "type": "u16",
+        "normalized": false
+      },
+      "origin": [
+        -0.37262579519301653,
+        0.15092233568429947,
+        0.41553600993938744
+      ],
+      "surfaceTriangles": 2785
+    },
+    {
+      "vertices": 3894,
+      "indices": 8595,
+      "groups": [
+        {
+          "start": 0,
+          "count": 8334,
+          "materialIndex": 0
+        },
+        {
+          "start": 8334,
+          "count": 261,
+          "materialIndex": 1
+        }
+      ],
+      "position": {
+        "offset": 3155766,
+        "length": 11682,
+        "type": "i16",
+        "normalized": true
+      },
+      "normal": {
+        "offset": 3179130,
+        "length": 11682,
+        "type": "i16",
+        "normalized": true
+      },
+      "tangent": {
+        "offset": 3202494,
+        "length": 15576,
+        "type": "i16",
+        "normalized": true
+      },
+      "uv": {
+        "offset": 3233648,
+        "length": 7788,
+        "type": "f32",
+        "normalized": false
+      },
+      "index": {
+        "offset": 3264800,
+        "length": 8595,
+        "type": "u16",
+        "normalized": false
+      },
+      "origin": [
+        -0.3304227702319622,
+        0.18585843220353127,
+        -0.3965357095003128
+      ],
+      "surfaceTriangles": 2778
+    },
+    {
+      "vertices": 4014,
+      "indices": 9150,
+      "groups": [
+        {
+          "start": 0,
+          "count": 8937,
+          "materialIndex": 0
+        },
+        {
+          "start": 8937,
+          "count": 213,
+          "materialIndex": 1
+        }
+      ],
+      "position": {
+        "offset": 3281990,
+        "length": 12042,
+        "type": "i16",
+        "normalized": true
+      },
+      "normal": {
+        "offset": 3306074,
+        "length": 12042,
+        "type": "i16",
+        "normalized": true
+      },
+      "tangent": {
+        "offset": 3330158,
+        "length": 16056,
+        "type": "i16",
+        "normalized": true
+      },
+      "uv": {
+        "offset": 3362272,
+        "length": 8028,
+        "type": "f32",
+        "normalized": false
+      },
+      "index": {
+        "offset": 3394384,
+        "length": 9150,
+        "type": "u16",
+        "normalized": false
+      },
+      "origin": [
+        -0.3270427640527487,
+        -0.20675844606012106,
+        0.41009411960840225
+      ],
+      "surfaceTriangles": 2979
+    },
+    {
+      "vertices": 5135,
+      "indices": 11814,
+      "groups": [
+        {
+          "start": 0,
+          "count": 11529,
+          "materialIndex": 0
+        },
+        {
+          "start": 11529,
+          "count": 285,
+          "materialIndex": 1
+        }
+      ],
+      "position": {
+        "offset": 3412684,
+        "length": 15405,
+        "type": "i16",
+        "normalized": true
+      },
+      "normal": {
+        "offset": 3443494,
+        "length": 15405,
+        "type": "i16",
+        "normalized": true
+      },
+      "tangent": {
+        "offset": 3474304,
+        "length": 20540,
+        "type": "i16",
+        "normalized": true
+      },
+      "uv": {
+        "offset": 3515384,
+        "length": 10270,
+        "type": "f32",
+        "normalized": false
+      },
+      "index": {
+        "offset": 3556464,
+        "length": 11814,
+        "type": "u16",
+        "normalized": false
+      },
+      "origin": [
+        -0.2829894572496414,
+        -0.10451392084360123,
+        -0.4358568247407675
+      ],
+      "surfaceTriangles": 3843
+    }
+  ]
+}

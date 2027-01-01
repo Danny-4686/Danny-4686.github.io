@@ -12,16 +12,22 @@ and engine effects. This is licensed third-party artwork, not an original model
 created by this coding agent. High LOD: 21,730 triangles and 2K KTX2 material maps.
 Low LOD: 2,832 triangles and 512px KTX2 maps.
 
-Scanned lunar rocks: moon_rock_01, moon_rock_04 and moon_rock_06, Poly Haven.
-Photography: Greg Zaal and Rico Cilliers.
-Processing: Jenelle van Heerden; moon_rock_01 also Dario Barresi.
-Sources: https://polyhaven.com/a/moon_rock_01
-https://polyhaven.com/a/moon_rock_04
-https://polyhaven.com/a/moon_rock_06
+Scanned rocks: Boulder 01, Rock 07 and Namaqualand Boulder 03, Poly Haven.
+Boulder 01: Rico Cilliers.
+Rock 07: Jenelle van Heerden.
+Namaqualand Boulder 03: Dario Barresi (photography), Jenelle van Heerden (modeling).
+Sources: https://polyhaven.com/a/boulder_01
+https://polyhaven.com/a/rock_07
+https://polyhaven.com/a/namaqualand_boulder_03
 License: CC0 1.0 Universal. https://polyhaven.com/license
-Source 1K and 2K glTF assets and JPEG PBR maps are unchanged. Runtime transforms
-normalize collision/visual radius. lod-low.json files for 04 and 06, plus lod-far.json for all three, are derived
-using Three.js SimplifyModifier; 01 retains the source's authored LODs.
+Original 1K and 2K JPEG diffuse, normal and AO/roughness/metal maps are unchanged.
+Derived geometry retains the source UVs, is centered and normalized to unit radius,
+and has four LODs, repaired/baked tangent frames, quantized attributes and gzip storage.
+The eight fragments per family are cut from the near LOD, with mapped convex
+interior caps. This is a pre-cut approximation, not Voronoi or structural fracture.
+Rendering desaturates terrestrial pigments and adds restrained mineral/frost variants.
+Sources and derivations are recorded in each geometry.json and asset-manifest.json.
+The reproducible CPU geometry builder is in tools/build-rock-assets.mjs.
 
 Planetary and star maps: Solar System Scope / INOVE, based on NASA imagery.
 Source: https://www.solarsystemscope.com/textures/

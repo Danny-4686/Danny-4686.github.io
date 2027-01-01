@@ -39,7 +39,7 @@
       type="font/woff2"
       crossorigin
    >
-    <link rel="stylesheet" href="game.css">
+    <link rel="stylesheet" href="game.css?v=0.4.0">
     <link rel="stylesheet" href="/assets/css/site-quality.css?v=20261018.1">
     <link rel="stylesheet" href="/assets/css/premium.css?v=20261015.1">
     <script src="/assets/js/premium.js?v=20261015.1" defer></script>
@@ -79,6 +79,7 @@
         <i></i><span>MINING ARRAY</span>
       </div>
       <div id="target" class="target">PULSE LASER / RANGE 260 m</div>
+      <meter id="miningIntegrity" min="0" max="1" value="1" aria-label="Target rock integrity" hidden>Rock integrity</meter>
       <p id="toast" role="status" aria-live="polite"></p>
       <div class="telemetry">
         <div>
@@ -288,7 +289,7 @@
         </details>
       </div>
       <p class="fine">
-        Build v0.3.1 · Blood 0.0.29 / WebAssembly · WebGL2<br>CloudLab co-op
+        Build v0.4.0 · Blood 0.0.29 / WebAssembly · WebGL2<br>CloudLab co-op
         uses server-verified progress. Additional sectors are planned.
       </p>
       <p class="fine">
@@ -300,6 +301,6 @@
     <script type="importmap">
       { "imports": { "three": "./vendor/three.module.min.js" } }
     </script>
-    <script type="module" src="game.js?v=0.3.1"></script>
+    <script type="module" src="game.js?v=0.4.0"></script>
   </body>
 </html>

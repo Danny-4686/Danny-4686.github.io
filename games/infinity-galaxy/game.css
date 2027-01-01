@@ -603,3 +603,29 @@ summary {
     bottom: 230px;
   }
 }
+
+#miningIntegrity {
+  position: fixed;
+  left: 50%;
+  top: calc(61% + 14px);
+  transform: translateX(-50%);
+  width: 92px;
+  height: 4px;
+  appearance: none;
+  border: 0;
+  background: #282b2d;
+}
+#miningIntegrity::-webkit-meter-bar {
+  border: 0;
+  background: #282b2d;
+  border-radius: 0;
+}
+#miningIntegrity::-webkit-meter-optimum-value {
+  background: #c5b18c;
+}
+#miningIntegrity::-moz-meter-bar {
+  background: #c5b18c;
+}
+#coins {
+  transform-origin: right center;
+}

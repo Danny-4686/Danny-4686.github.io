@@ -84,4 +84,63 @@ export class FlightAudio {
       this.voices--;
     };
   }
+  pulse() {
+    this.shot(false);
+  }
+  impact(destroyed, radius = 10, distance = 100, pan = 0) {
+    const c = this.context;
+    if (!c || c.state !== "running" || this.volume === 0 || this.voices >= 22)
+      return;
+    const attenuation = Math.min(1, 100 / Math.max(30, distance));
+    const layer = (kind, duration, gainValue, frequency) => {
+      if (this.voices >= 24) return;
+      this.voices++;
+      const source =
+          kind === "tone" ? c.createOscillator() : c.createBufferSource(),
+        filter = c.createBiquadFilter(),
+        gain = c.createGain(),
+        panner = c.createStereoPanner?.();
+      if (kind === "tone") {
+        source.type = "sine";
+        source.frequency.setValueAtTime(frequency, c.currentTime);
+        source.frequency.exponentialRampToValueAtTime(
+          26,
+          c.currentTime + duration,
+        );
+      } else source.buffer = this.noise;
+      filter.type = kind === "crack" ? "highpass" : "lowpass";
+      filter.frequency.value = frequency;
+      const t = c.currentTime;
+      gain.gain.setValueAtTime(0.0001, t);
+      gain.gain.linearRampToValueAtTime(gainValue * attenuation, t + 0.006);
+      gain.gain.exponentialRampToValueAtTime(0.0001, t + duration);
+      source.connect(filter).connect(gain);
+      if (panner) {
+        panner.pan.value = Math.max(-1, Math.min(1, pan));
+        gain.connect(panner).connect(this.master);
+      } else gain.connect(this.master);
+      source.start(t);
+      source.stop(t + duration + 0.02);
+      source.onended = () => {
+        source.disconnect();
+        filter.disconnect();
+        gain.disconnect();
+        panner?.disconnect();
+        this.voices--;
+      };
+    };
+    layer(
+      "crack",
+      destroyed ? 0.22 : 0.11,
+      destroyed ? 0.32 : 0.075,
+      destroyed ? 950 : 1700,
+    );
+    layer(
+      "rumble",
+      destroyed ? 0.78 : 0.19,
+      destroyed ? 0.42 : 0.095,
+      destroyed ? 280 : 520,
+    );
+    if (destroyed) layer("tone", 0.5, 0.2, 48 + Math.min(20, radius));
+  }
 }

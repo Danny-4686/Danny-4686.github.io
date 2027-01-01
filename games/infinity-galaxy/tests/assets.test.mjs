@@ -28,23 +28,74 @@ test("licensed spacecraft has real GLB geometry, compressed 2K PBR maps and a li
     ),
   );
 });
-test("three scanned rock families include valid UVs, PBR slots and usable distance LODs", async () => {
-  for (const id of ["moon_rock_01", "moon_rock_04", "moon_rock_06"]) {
-    const j = JSON.parse(await read(`assets/${id}/${id}_2k.gltf`));
-    const p = j.meshes[0].primitives[0];
-    assert.ok(j.accessors[p.indices].count / 3 > 6000);
-    assert.ok(p.attributes.TEXCOORD_0 !== undefined);
-    assert.ok(j.materials[0].normalTexture);
-    for (const image of j.images) {
-      const data = await read(`assets/${id}/${image.uri}`);
-      assert.ok(data.length > 1000);
+test("three volumetric scanned rocks have PBR maps, four LODs and eight cut pieces", async () => {
+  const { gunzipSync } = await import("node:zlib");
+  const { decodeRockGeometry, ROCK_IDS } = await import("../rock-library.js");
+  for (const id of ROCK_IDS) {
+    const metadata = JSON.parse(await read(`assets/rocks/${id}/geometry.json`)),
+      bytes = gunzipSync(await read(`assets/rocks/${id}/geometry.bin.gz`)),
+      buffer = bytes.buffer.slice(
+        bytes.byteOffset,
+        bytes.byteOffset + bytes.byteLength,
+      );
+    assert.equal(metadata.schema, 2);
+    assert.equal(metadata.levels.length, 4);
+    assert.equal(metadata.fragments.length, 8);
+    assert.equal(metadata.license, "CC0-1.0");
+    const limits = [70000, 22000, 3500, 180];
+    for (let i = 0; i < 4; i++) {
+      const geometry = decodeRockGeometry(buffer, metadata.levels[i]);
+      assert.ok(geometry.index.count / 3 <= limits[i]);
+      const size = geometry.boundingBox.getSize({
+        subVectors(a, b) {
+          this.x = a.x - b.x;
+          this.y = a.y - b.y;
+          this.z = a.z - b.z;
+          return this;
+        },
+      });
+      if (i === 0)
+        assert.ok(
+          Math.min(size.x, size.y, size.z) / Math.max(size.x, size.y, size.z) >
+            0.4,
+        );
     }
-    if (id !== "moon_rock_01") {
-      const lod = JSON.parse(await read(`assets/${id}/lod-low.json`));
-      assert.ok(lod.data.index.array.length / 3 < 1300);
+    for (const entry of [...metadata.levels, ...metadata.fragments]) {
+      const geometry = decodeRockGeometry(buffer, entry),
+        position = geometry.attributes.position,
+        normal = geometry.attributes.normal,
+        tangent = geometry.attributes.tangent;
+      for (let i = 0; i < position.count; i++) {
+        assert.ok(
+          Number.isFinite(
+            position.getX(i) + position.getY(i) + position.getZ(i),
+          ),
+        );
+        assert.ok(
+          Math.hypot(normal.getX(i), normal.getY(i), normal.getZ(i)) > 0.9,
+        );
+        assert.ok(
+          Math.hypot(tangent.getX(i), tangent.getY(i), tangent.getZ(i)) > 0.9,
+        );
+        assert.equal(Math.abs(tangent.getW(i)), 1);
+      }
+      for (const index of geometry.index.array)
+        assert.ok(index < position.count);
     }
+    for (const piece of metadata.fragments) {
+      assert.equal(piece.groups.length, 2);
+      assert.ok(piece.groups[1].count > 0);
+      assert.ok(piece.origin.every(Number.isFinite));
+    }
+    for (const tier of ["1k", "2k"])
+      for (const kind of ["diff", "nor_gl", "arm"])
+        assert.ok(
+          (await read(`assets/rocks/${id}/textures/${id}_${kind}_${tier}.jpg`))
+            .length > 1000,
+        );
   }
 });
+
 test("graphics presets scale real render costs without sharing mutable state", () => {
   const low = graphicsPreset("low"),
     ultra = graphicsPreset("ultra");

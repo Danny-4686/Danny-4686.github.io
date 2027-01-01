@@ -1,11 +1,17 @@
 import * as T from "./vendor/three.module.min.js";
+import { rockMaterial, rockComposition, rockFamily } from "./rock-library.js";
+import { surfaceIndex } from "./rock-surface.js";
 const CELL = 180;
 export class AsteroidBelt {
   constructor(scene, library, rocks) {
     this.scene = scene;
+    this.library = library;
+    this.rocks = rocks;
+    this.time = 0;
+    this.inverse = new T.Matrix4();
+    this.normalMatrix = new T.Matrix3();
     this.instances = new Map();
-    this.ray = new T.Raycaster();
-    this.probe = new T.Mesh();
+    this.lods = new Int8Array(rocks.length / 8).fill(-1);
     this.matrix = new T.Matrix4();
     this.cells = new Map();
     this.dummy = new T.Object3D();
@@ -13,43 +19,20 @@ export class AsteroidBelt {
     this.groups = [];
     this.visible = 0;
     this.near = 0;
-    this.geometryLod = library.rocks.map((f) => [
-      f.geometries[0],
-      f.geometries[Math.min(2, f.geometries.length - 1)],
-      f.geometries.at(-1),
-    ]);
+    this.geometryLod = library.rocks.map((f) => f.geometries);
     for (let family = 0; family < 3; family++)
       for (let composition = 0; composition < 3; composition++)
-        for (let lod = 0; lod < 3; lod++) {
-          const base = library.rocks[family].material;
-          const material =
-            composition === 2
-              ? new T.MeshPhysicalMaterial({
-                  map: base.map,
-                  normalMap: base.normalMap,
-                  aoMap: base.aoMap,
-                  roughnessMap: base.roughnessMap,
-                  color: 0xa9b4ba,
-                  roughness: 0.3,
-                  metalness: 0,
-                  clearcoat: 0.7,
-                  ior: 1.31,
-                })
-              : base.clone();
-          if (composition === 1) {
-            material.metalness = 0.28;
-            material.roughness = 0.65;
-          }
+        for (let lod = 0; lod < 4; lod++) {
           const mesh = new T.InstancedMesh(
             this.geometryLod[family][lod],
-            material,
+            rockMaterial(library.rocks[family].material, composition),
             700,
           );
           mesh.instanceMatrix.setUsage(T.DynamicDrawUsage);
           mesh.count = 0;
           mesh.frustumCulled = false;
           scene.add(mesh);
-          this.groups.push({ family, lod, mesh, count: 0 });
+          this.groups.push({ family, composition, lod, mesh, count: 0 });
         }
     for (let i = 0; i < rocks.length / 8; i++) {
       const b = i * 8,
@@ -65,6 +48,7 @@ export class AsteroidBelt {
   update(rocks, position, time, quality = "medium", density = 1) {
     if (time - this.last < 1 / 20 && time !== 0) return;
     this.last = time;
+    this.time = time;
     for (const g of this.groups) g.count = 0;
     this.instances.clear();
     const range = quality === "low" ? 650 : quality === "ultra" ? 1900 : 1200,
@@ -88,10 +72,33 @@ export class AsteroidBelt {
               (rocks[b + 2] - position.z) ** 2;
             if (dist2 > maxRange2 || (dist2 > 90000 && i % 10 > density * 10))
               continue;
-            const lod = dist2 < 180 ** 2 ? 0 : dist2 < 440 ** 2 ? 1 : 2;
-            if (lod === 0) near++;
-            const composition = i % 9 === 0 ? 2 : i % 5 === 0 ? 1 : 0;
-            const g = this.groups[(i % 3) * 9 + composition * 3 + lod],
+            let lod =
+              dist2 < 65 ** 2
+                ? 0
+                : dist2 < 180 ** 2
+                  ? 1
+                  : dist2 < 440 ** 2
+                    ? 2
+                    : 3;
+            const previous = this.lods[i],
+              distance = Math.sqrt(dist2),
+              limits = [65, 180, 440];
+            if (
+              previous >= 0 &&
+              lod > previous &&
+              distance < limits[previous] * 1.12
+            )
+              lod = previous;
+            if (
+              previous >= 0 &&
+              lod < previous &&
+              distance > limits[lod] * 0.88
+            )
+              lod = previous;
+            this.lods[i] = lod;
+            if (lod < 2) near++;
+            const composition = rockComposition(i);
+            const g = this.groups[rockFamily(i) * 12 + composition * 4 + lod],
               d = this.dummy;
             d.position.set(rocks[b], rocks[b + 1], rocks[b + 2]);
             d.rotation.set(i * 0.37 + time * 0.006, i * 0.81, i * 0.29);
@@ -101,7 +108,11 @@ export class AsteroidBelt {
             this.instances.set(i, { group: g, slot: g.count });
             // Natural regolith/mineral tints, never glowing cyan rocks.
             this.color.setHex(
-              i % 9 === 0 ? 0x858b91 : i % 5 === 0 ? 0x918779 : 0x989795,
+              composition === 2
+                ? 0xc3cbcf
+                : composition === 1
+                  ? 0xd2c7b5
+                  : 0xd8d5cb,
             );
             g.mesh.setColorAt(g.count, this.color);
             g.count++;
@@ -116,16 +127,84 @@ export class AsteroidBelt {
       if (g.mesh.instanceColor) g.mesh.instanceColor.needsUpdate = true;
     }
   }
+  matrixFor(index, target = new T.Matrix4()) {
+    const b = index * 8,
+      d = this.dummy;
+    d.position.set(this.rocks[b], this.rocks[b + 1], this.rocks[b + 2]);
+    d.rotation.set(
+      index * 0.37 + this.time * 0.006,
+      index * 0.81,
+      index * 0.29,
+    );
+    d.scale.setScalar(this.rocks[b + 3]);
+    d.updateMatrix();
+    return target.copy(d.matrix);
+  }
+  target(origin, direction, range = 260) {
+    let best = -1,
+      depth = range;
+    for (let i = 0; i < this.rocks.length / 8; i++) {
+      const b = i * 8;
+      if (this.rocks[b + 4] <= 0) continue;
+      const x = this.rocks[b] - origin.x,
+        y = this.rocks[b + 1] - origin.y,
+        z = this.rocks[b + 2] - origin.z,
+        t = x * direction.x + y * direction.y + z * direction.z;
+      if (t < 0 || t > depth) continue;
+      if (x * x + y * y + z * z - t * t <= this.rocks[b + 3] ** 2) {
+        best = i;
+        depth = t;
+      }
+    }
+    return best;
+  }
+  surface(index, origin, direction) {
+    const matrix = this.matrixFor(index, this.matrix),
+      item = this.instances.get(index),
+      geometry =
+        item?.group.mesh.geometry ||
+        this.library.rocks[rockFamily(index)].geometries[1];
+    const inv = this.inverse.copy(matrix).invert(),
+      o = origin.clone().applyMatrix4(inv),
+      d = direction.clone().transformDirection(inv),
+      indexer = surfaceIndex(geometry);
+    let hit = indexer.intersect(o, d);
+    if (!hit) {
+      const projection = -o.dot(d),
+        miss = o.lengthSq() - projection * projection;
+      const sample = o
+        .clone()
+        .addScaledVector(
+          d,
+          Math.max(0, projection - Math.sqrt(Math.max(0, 1 - miss))),
+        );
+      hit = indexer.closest(sample);
+    }
+    const point = hit.point.applyMatrix4(matrix),
+      normal = hit.normal.applyNormalMatrix(
+        this.normalMatrix.getNormalMatrix(matrix),
+      );
+    const inverse = this.inverse.copy(matrix).invert(),
+      localPoint = point.clone().applyMatrix4(inverse),
+      localNormal = normal.clone().transformDirection(inverse);
+    return {
+      index,
+      family: rockFamily(index),
+      composition: rockComposition(index),
+      point,
+      normal,
+      localPoint,
+      localNormal,
+      matrix: matrix.clone(),
+      radius: this.rocks[index * 8 + 3],
+      center: new T.Vector3(
+        this.rocks[index * 8],
+        this.rocks[index * 8 + 1],
+        this.rocks[index * 8 + 2],
+      ),
+    };
+  }
   contact(index, origin, direction) {
-    const item = this.instances.get(index);
-    if (!item) return null;
-    item.group.mesh.getMatrixAt(item.slot, this.matrix);
-    this.probe.geometry = item.group.mesh.geometry;
-    this.probe.material = item.group.mesh.material;
-    this.probe.matrixAutoUpdate = false;
-    this.probe.matrixWorld.copy(this.matrix);
-    this.ray.set(origin, direction);
-    const hits = this.ray.intersectObject(this.probe, false);
-    return hits[0]?.point || null;
+    return this.surface(index, origin, direction).point;
   }
 }
