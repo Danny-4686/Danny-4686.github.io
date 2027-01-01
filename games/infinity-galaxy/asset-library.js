@@ -4,7 +4,7 @@ import { KTX2Loader } from "./vendor/addons/loaders/KTX2Loader.js";
 import { MeshoptDecoder } from "./vendor/addons/libs/meshopt_decoder.module.js";
 import { prepareShips } from "./ship-presentation.js";
 import { loadRocks } from "./rock-library.js";
-import { createHaven } from "./planet.js";
+import { createHaven } from "./planet.js?v=0.5.0";
 
 export async function loadLibrary(renderer, progress = () => {}) {
   let tier = "1k";

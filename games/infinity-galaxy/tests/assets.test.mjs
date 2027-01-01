@@ -3,6 +3,17 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { graphicsPreset, customGraphics } from "../graphics.js";
 const read = (path) => readFile(new URL("../" + path, import.meta.url));
+test("mapped moon is the attributed JPEG recorded in the asset manifest", async () => {
+  const { createHash } = await import("node:crypto");
+  const bytes = await read("assets/haven-moon.jpg");
+  const manifest = JSON.parse(await read("assets/asset-manifest.json"));
+  const entry = manifest.assets.find((a) => a.path === "haven-moon.jpg");
+  assert.equal(bytes.readUInt16BE(0), 0xffd8);
+  assert.equal(entry.bytes, bytes.length);
+  assert.equal(entry.sha256, createHash("sha256").update(bytes).digest("hex"));
+  assert.deepEqual(entry.dimensions, { width: 2048, height: 1024 });
+  assert.equal(manifest.sources.astronomy.license, "CC-BY-4.0");
+});
 test("licensed spacecraft has real GLB geometry, compressed 2K PBR maps and a lighter LOD", async () => {
   const high = await read("assets/interceptor-high.glb"),
     low = await read("assets/interceptor-low.glb");

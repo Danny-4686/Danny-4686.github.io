@@ -31,7 +31,10 @@ export class PostProcessing {
         strength: { value: 0.28 },
       },
       vertexShader,
-      fragmentShader: `varying vec2 uvScreen;uniform sampler2D source;uniform sampler2D bloom;uniform float strength;void main(){vec3 c=texture2D(source,uvScreen).rgb+texture2D(bloom,uvScreen).rgb*strength;c*=1.1;c=clamp((c*(2.51*c+.03))/(c*(2.43*c+.59)+.14),0.,1.);c=pow(c,vec3(1./2.2));gl_FragColor=vec4(c,1.);}`,
+      fragmentShader: `varying vec2 uvScreen;uniform sampler2D source;uniform sampler2D bloom;uniform float strength;void main(){gl_FragColor=vec4(texture2D(source,uvScreen).rgb+texture2D(bloom,uvScreen).rgb*strength,1.);
+#include <tonemapping_fragment>
+#include <colorspace_fragment>
+}`,
     });
   }
   resize(width, height) {

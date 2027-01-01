@@ -33,9 +33,11 @@ Planetary and star maps: Solar System Scope / INOVE, based on NASA imagery.
 Source: https://www.solarsystemscope.com/textures/
 License: Creative Commons Attribution 4.0 International (CC BY 4.0).
 https://creativecommons.org/licenses/by/4.0/
-Earth day, Earth night, Earth clouds and Stars + Milky Way (2K and 8K).
+Earth day, Earth night, Earth clouds, Moon (2K) and Stars + Milky Way (2K and 8K).
+Moon source: https://www.solarsystemscope.com/textures/download/2k_moon.jpg
 Maps are unchanged; used as the fictional Haven planet/background, color managed
-and combined with animated cloud, day/night, atmosphere and ring shaders.
+and combined with separate cloud/atmosphere shells, ocean highlights, day/night
+lighting and a rough airless-body lunar shader. The former decorative ring is removed.
 
 Renderer and glTF/KTX2 utility code: Three.js 0.180.0, MIT.
 See vendor/THREE-LICENSE.txt and retained source notices.

@@ -1,5 +1,5 @@
 import { Simulation } from "./simulation.js";
-import { GalaxyRenderer, T } from "./renderer.js?v=0.4.0";
+import { GalaxyRenderer, T } from "./renderer.js?v=0.5.0";
 import { Input } from "./input.js";
 import { load, save } from "./persistence.js";
 import { UPGRADES, price, capacity, format, field } from "./config.js";
