@@ -3,6 +3,8 @@ import { GalaxyRenderer, T } from "./renderer.js";
 import { Input } from "./input.js";
 import { load, save } from "./persistence.js";
 import { UPGRADES, price, capacity, format } from "./config.js";
+import { FlightAudio } from "./audio.js";
+const audio = new FlightAudio();
 const $ = (id) => document.getElementById(id);
 let sim,
   view,
@@ -42,6 +44,7 @@ function distance() {
 }
 function services() {
   if (!started) return;
+  audio.update(0,false,false);
   $("panelTitle").textContent = "Flight paused";
   renderShop();
   panel.showModal();
@@ -105,13 +108,30 @@ $("recover").onclick = () => {
   renderShop();
 };
 $("quality").onchange = () => {
+  $("adaptive").checked = false;
+  if (view) view.adaptive = false;
   view?.setQuality($("quality").value);
   try {
     localStorage.setItem("ig:quality", $("quality").value);
   } catch {}
 };
+$("adaptive").onchange = () => {
+  if (view) view.adaptive = $("adaptive").checked;
+};
+$("volume").oninput = () => {
+  audio.setVolume(Number($("volume").value));
+  try {
+    localStorage.setItem("ig:volume", $("volume").value);
+  } catch {}
+};
 $("debug").onchange = () => {
   $("performance").hidden = !$("debug").checked;
+};
+$("motion").oninput = () => {
+  if (view) view.feel.intensity = Number($("motion").value);
+  try {
+    localStorage.setItem("ig:motion", $("motion").value);
+  } catch {}
 };
 addEventListener("keydown", (e) => {
   if (e.code === "KeyH" && !panel.open) services();
@@ -173,15 +193,16 @@ function hud() {
     s[6] < 15 ? "LOW FUEL / REQUEST TOW IN SERVICES" : "VECTOR DRIVE / SCOUT";
   if (time > toastUntil) $("toast").textContent = "";
   $("performance").textContent =
-    `${fps.toFixed(0)} FPS · ${(1000 / Math.max(1, fps)).toFixed(1)} ms\n${view.renderer.info.render.calls} draw calls · ${view.renderer.info.render.triangles.toLocaleString()} triangles\n700 simulated asteroids · 180 particle slots\nMemory: ${Math.round(sim.e.memory.buffer.byteLength / 1024)} KiB WASM\nNetwork: local solo`;
+    `${fps > 0 ? `${fps.toFixed(0)} FPS · ${(1000 / fps).toFixed(1)} ms` : "Sampling frame times…"}\n${view.renderer.info.render.calls} draw calls · ${view.renderer.info.render.triangles.toLocaleString()} triangles\n700 asteroids · 180 sparks · 48 debris slots\nBloom: ${view.post.enabled && view.post.supported ? "HDR" : "off"} · Motion: ${view.feel.intensity.toFixed(1)}\nMemory: ${Math.round(sim.e.memory.buffer.byteLength / 1024)} KiB WASM\nNetwork: local solo`;
   radar();
 }
 function frame(now) {
   requestAnimationFrame(frame);
-  const dt = Math.min(0.05, (now - last) / 1000 || 0);
+  const elapsed = last ? Math.max(0, (now - last) / 1000) : 0;
+  const dt = Math.min(0.05, elapsed);
   last = now;
   frames++;
-  frameSum += dt;
+  frameSum += elapsed;
   if (frameSum > 1) {
     fps = frames / frameSum;
     frames = frameSum = 0;
@@ -189,6 +210,13 @@ function frame(now) {
   if (!sim || !view) return;
   const controls = input.sample(),
     active = started && !panel.open;
+  audio.update(
+    Math.hypot(sim.state[3], sim.state[4], sim.state[5]),
+    controls.boost,
+    active,
+  );
+  view.measure(elapsed, active);
+  $("quality").value = view.quality;
   if (active) {
     time += dt;
     accumulator += dt;
@@ -228,6 +256,7 @@ function frame(now) {
           toast(`+${format(a[b + 5])} coins · Magnetic collection`);
       } else $("target").textContent = "PULSE LASER / RANGE 260 m";
       view.shot(from, to, destroyed);
+      audio.shot(destroyed);
     }
     const s = sim.state;
     if (s[7] <= 0 || Math.hypot(s[0], s[1], s[2]) > 2800) {
@@ -241,7 +270,7 @@ function frame(now) {
   view.draw(
     sim.state,
     orientation,
-    active ? controls : { throttle: 0, boost: false },
+    active ? controls : { throttle: 0, boost: false, yaw: 0, strafe: 0 },
     dt,
     time,
     sim.rocks,
@@ -256,6 +285,22 @@ async function boot() {
     sim = await Simulation.create(load());
     view = new GalaxyRenderer($("space"), sim.rocks);
     input = new Input($("space"));
+    let motion = matchMedia("(prefers-reduced-motion: reduce)").matches
+      ? 0
+      : 0.7;
+    try {
+      const saved = localStorage.getItem("ig:motion");
+      if (saved !== null && Number.isFinite(Number(saved)))
+        motion = Math.min(1, Math.max(0, Number(saved)));
+    } catch {}
+    view.feel.intensity = motion;
+    $("motion").value = String(motion);
+    try {
+      const volume = localStorage.getItem("ig:volume");
+      if (volume !== null)
+        audio.setVolume(Math.min(1, Math.max(0, Number(volume) || 0)));
+    } catch {}
+    $("volume").value = String(audio.volume);
     try {
       const q = localStorage.getItem("ig:quality");
       if (["low", "medium", "high"].includes(q)) {
@@ -270,6 +315,7 @@ async function boot() {
     $("launch").textContent = "Launch into Haven →";
     $("bootStatus").textContent = "Flight systems ready";
     $("launch").onclick = () => {
+      audio.start().catch(() => {});
       started = true;
       $("welcome").hidden = true;
       $("hud").hidden = false;
